@@ -67,6 +67,14 @@ Other checks: `python src/tube_glue_arb.py runs/charts_w030c.json`, `python src/
 
 This work was generated with AI (Claude, from Anthropic), directed by Lee Marshall. It was attacked by two hostile AI audits, whose reports are included, and cross-checked by local spot replays. It has not been through human peer review and is not formally verified. Please check the computations yourself.
 
+## How to cite
+
+Lee Marshall, 2026, this repository (see `CITATION.cff`), with the DOI of the release you used.
+
+**Licence.** Code: MIT (`LICENSE`). Text, data and certificates: CC BY 4.0 (`LICENSE-CC-BY-4.0.md`).
+
+**If you build on this.** Please cite this repository and its DOI. If this result forms a substantial part of a paper, please get in touch about co-authorship before submission.
+
 ## Provenance
 
 This repository is the standalone home of the folder `results/heptagon-packing` of
