@@ -66,3 +66,8 @@ Other checks: `python src/tube_glue_arb.py runs/charts_w030c.json`, `python src/
 ## AI disclosure
 
 This work was generated with AI (Claude, from Anthropic), directed by Lee Marshall. It was attacked by two hostile AI audits, whose reports are included, and cross-checked by local spot replays. It has not been through human peer review and is not formally verified. Please check the computations yourself.
+
+## Provenance
+
+This repository is the standalone home of the folder `results/heptagon-packing` of
+https://github.com/LeeMarshall1113/ai-math-results (split with history from commit cabb9bf). The folder there is kept so that existing links and citations stay valid.

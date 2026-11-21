@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this result, please cite this repository (and the Zenodo DOI of the release you used)."
+title: "Regular heptagon packings: the Kuperberg double-lattice density is an upper bound"
+abstract: >-
+  Computer-assisted proof that every packing of congruent regular heptagons in the plane has density at most the Kuperberg double-lattice density. Rigorous interval branch-and-bound following the Hales-Kusner pentagon method; working-draft proofs of the geometric lemmas; code, run logs and audits. AI-generated under Lee Marshall's direction; not peer reviewed and not formally verified.
+authors:
+  - family-names: Marshall
+    given-names: Lee
+type: software
+repository-code: "https://github.com/LeeMarshall1113/heptagon-packing"
+keywords: ["discrete geometry", "packing", "regular heptagon", "interval arithmetic", "computer-assisted proof"]
