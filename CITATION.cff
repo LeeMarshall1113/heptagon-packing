@@ -9,3 +9,4 @@ authors:
 type: software
 repository-code: "https://github.com/LeeMarshall1113/heptagon-packing"
 keywords: ["discrete geometry", "packing", "regular heptagon", "interval arithmetic", "computer-assisted proof"]
+doi: 10.5281/zenodo.24451167
