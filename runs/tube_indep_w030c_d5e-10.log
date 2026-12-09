@@ -1,0 +1,56 @@
+c3fa7b47254a59884c53720643b55f68ca14c9a47cb41e5c7bbdf49b4e75a137 *src/tube_check_indep_arb.py
+3237cf5447489b47a73584b16fde632ca76b510c3290214ae206351c7256f8f1 *runs/charts_w030c.json
+ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df *runs/f_w030.npy
+79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0 *runs/dl_ref.json
+PROVENANCE {"argv": ["runs/charts_w030c.json", "runs/f_w030.npy", "--delta", "5e-10", "--jsonl", "runs/tube_indep_w030c_d5e-10.jsonl"], "cwd": "C:\\Users\\hackathon\\Documents\\GitHub\\heptagon-infra", "flint": "0.9.0", "flint_file": "C:\\Users\\hackathon\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\Roaming\\Python\\Python314\\site-packages\\flint\\__init__.py", "numpy": "2.5.4", "platform": "Windows-11-10.0.26300-SP0", "prec": 160, "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]", "script": "tube_check_indep_arb.py", "sha256": {"C:\\Users\\hackathon\\Documents\\GitHub\\heptagon-infra\\src\\tube_check_indep_arb.py": "c3fa7b47254a59884c53720643b55f68ca14c9a47cb41e5c7bbdf49b4e75a137", "runs/charts_w030c.json": "3237cf5447489b47a73584b16fde632ca76b510c3290214ae206351c7256f8f1", "runs/dl_ref.json": "79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0", "runs/f_w030.npy": "ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df"}, "utc_start": "2026-12-09T02:36:45+00:00"}
+dl_ref: exact KK point inside the chart_excl reference intervals; max |float - exact| = 9.126e-17 (widening 1e-15)
+self-test: folded f == four-term f at 5 random points
+exactify (independent): grad b_0(0).n = [-3.4422016e-11 +/- 7.72e-20], d/dmu = [-29.458662 +/- 3.41e-7], mu* = [-1.168485374e-12 +/- 1.94e-22] inside HEPT_MU [-1.1684855e-12, -1.1684853e-12]
+g(0) = ['[+/- 3.24e-47]', '[+/- 5.93e-48]', '[+/- 5.16e-47]', '[+/- 3.20e-47]', '[+/- 5.29e-47]']
+v'.n = [2.000000000 +/- 2e-14]
+  chart 1/1530 s +0.000000 hp -0.1711 q 0.028421 w 3.035e-02 B2 0.1448 E 0.999999999506 [0s]
+  chart 51/1530 s +0.002623 hp -0.1721 q 0.028147 w 3.118e-02 B2 0.1404 E 0.999999999536 [4s]
+  chart 101/1530 s +0.005247 hp -0.1731 q 0.027877 w 3.195e-02 B2 0.1359 E 0.999999999476 [9s]
+  chart 151/1530 s +0.007870 hp -0.1742 q 0.027612 w 3.272e-02 B2 0.1315 E 0.999999999476 [14s]
+  chart 201/1530 s +0.010493 hp -0.1752 q 0.027350 w 3.348e-02 B2 0.1270 E 0.999999999506 [18s]
+  chart 251/1530 s +0.013116 hp -0.1762 q 0.027093 w 3.425e-02 B2 0.1226 E 0.999999999476 [22s]
+  chart 301/1530 s +0.015740 hp -0.1772 q 0.026840 w 3.501e-02 B2 0.1183 E 0.999999999505 [27s]
+  chart 351/1530 s +0.018363 hp -0.1783 q 0.026590 w 3.577e-02 B2 0.1139 E 0.999999999476 [31s]
+  chart 401/1530 s +0.020986 hp -0.1793 q 0.026345 w 3.652e-02 B2 0.1095 E 0.999999999505 [36s]
+  chart 451/1530 s +0.023609 hp -0.1803 q 0.026103 w 3.727e-02 B2 0.1052 E 0.999999999445 [40s]
+  chart 501/1530 s +0.026233 hp -0.1814 q 0.025865 w 3.802e-02 B2 0.1008 E 0.999999999491 [44s]
+  chart 551/1530 s +0.028856 hp -0.1824 q 0.025631 w 3.875e-02 B2 0.0966 E 0.999999999506 [47s]
+  chart 601/1530 s +0.031479 hp -0.1834 q 0.025400 w 3.948e-02 B2 0.0923 E 0.999999999476 [51s]
+  chart 651/1530 s +0.034102 hp -0.1844 q 0.025173 w 4.020e-02 B2 0.0880 E 0.999999999490 [54s]
+  chart 701/1530 s +0.036726 hp -0.1855 q 0.024948 w 4.091e-02 B2 0.0838 E 0.999999999506 [58s]
+  chart 751/1530 s +0.039349 hp -0.1865 q 0.024728 w 4.161e-02 B2 0.0795 E 0.999999999506 [62s]
+  chart 801/1530 s +0.041972 hp -0.1875 q 0.024510 w 4.229e-02 B2 0.0752 E 0.999999999506 [66s]
+  chart 851/1530 s +0.044595 hp -0.1886 q 0.024296 w 4.296e-02 B2 0.0710 E 0.999999999520 [69s]
+  chart 901/1530 s +0.047219 hp -0.1896 q 0.024085 w 4.363e-02 B2 0.0668 E 0.999999999475 [73s]
+  chart 951/1530 s +0.049842 hp -0.1906 q 0.023877 w 4.428e-02 B2 0.0626 E 0.999999999460 [77s]
+  chart 1001/1530 s -0.002413 hp -0.1701 q 0.028687 w 2.946e-02 B2 0.1486 E 0.999999999508 [81s]
+  chart 1051/1530 s -0.005035 hp -0.1691 q 0.028980 w 2.849e-02 B2 0.1526 E 0.999999999507 [84s]
+  chart 1101/1530 s -0.007657 hp -0.1681 q 0.029278 w 2.753e-02 B2 0.1566 E 0.999999999536 [88s]
+  chart 1151/1530 s -0.010277 hp -0.1670 q 0.029580 w 2.656e-02 B2 0.1606 E 0.999999999507 [92s]
+  chart 1201/1530 s -0.012897 hp -0.1660 q 0.029888 w 2.560e-02 B2 0.1647 E 0.999999999505 [96s]
+  chart 1251/1530 s -0.015516 hp -0.1650 q 0.030201 w 2.463e-02 B2 0.1687 E 0.999999999506 [100s]
+  chart 1301/1530 s -0.018134 hp -0.1640 q 0.030519 w 2.368e-02 B2 0.1727 E 0.999999999507 [103s]
+  chart 1351/1530 s -0.020751 hp -0.1629 q 0.030843 w 2.272e-02 B2 0.1767 E 0.999999999535 [107s]
+  chart 1401/1530 s -0.023367 hp -0.1619 q 0.031172 w 2.177e-02 B2 0.1807 E 0.999999999508 [111s]
+  chart 1451/1530 s -0.025983 hp -0.1609 q 0.031507 w 2.083e-02 B2 0.1847 E 0.999999999537 [114s]
+  chart 1501/1530 s -0.028597 hp -0.1599 q 0.031847 w 1.989e-02 B2 0.1886 E 0.999999999476 [118s]
+  chart 1530/1530 s -0.030113 hp -0.1593 q 0.032047 w 1.936e-02 B2 0.1910 E 0.999999999507 [120s]
+
+charts 1530  pairs 1529  cube radius r = rho (1 + 5e-10) rounded up, 64 exact cells
+  (A) max half-plane value  (< 0): -0.15926925659   at chart 1529 (s -0.030113)
+  (B) max contraction q     (< 1): 0.0320471882571   at chart 1529 (s -0.030113)
+  (C) min w_1..w_5          (> 0): 0.0193554139114   at chart 1529 (s -0.030113)
+  (D) min beta2             (> 0): 0.0622915697892   at chart 954 (s +0.050052)
+  (E) max (eta+off)/((1-q) r)  (< 1): 0.999999999567   at chart 992 (s -0.001993)
+  (E) min (1-q) r - eta - off (> 0): 2.52186591759e-14   at chart 992 (s -0.001993)
+  (G) worst ratio 0.874421   (W) worst |v.(z_c'-z_c)|/eta_c 0.900000   (Ov) worst gap -6.3885e-05
+  vs producer export: max (q_indep - q_prod) 6.537e-11, max |off_indep - off_prod| 6.981e-18, max |hp - hp_prod| 2.615e-12, min w_indep - w_prod 1.180e-02, min B2_indep - B2_prod 4.879e-02
+s-coverage: [-0.030113, +0.050052] +- eta;  secs 120
+ALL CONDITIONS CERTIFIED (independent): (A) (B) (C) (D) (E) (G) (W) (Ov), dl_ref, mu*
+exit 0
+54656f0e5b2946349db7716a446ffe74f996148d94178fd0041ca91869f2b176 *runs/tube_indep_w030c_d5e-10.jsonl

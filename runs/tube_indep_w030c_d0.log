@@ -1,0 +1,95 @@
+c3fa7b47254a59884c53720643b55f68ca14c9a47cb41e5c7bbdf49b4e75a137 *src/tube_check_indep_arb.py
+3237cf5447489b47a73584b16fde632ca76b510c3290214ae206351c7256f8f1 *runs/charts_w030c.json
+ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df *runs/f_w030.npy
+79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0 *runs/dl_ref.json
+PROVENANCE {"argv": ["runs/charts_w030c.json", "runs/f_w030.npy", "--delta", "0", "--jsonl", "runs/tube_indep_w030c_d0.jsonl"], "cwd": "C:\\Users\\hackathon\\Documents\\GitHub\\heptagon-infra", "flint": "0.9.0", "flint_file": "C:\\Users\\hackathon\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\Roaming\\Python\\Python314\\site-packages\\flint\\__init__.py", "numpy": "2.5.4", "platform": "Windows-11-10.0.26300-SP0", "prec": 160, "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]", "script": "tube_check_indep_arb.py", "sha256": {"C:\\Users\\hackathon\\Documents\\GitHub\\heptagon-infra\\src\\tube_check_indep_arb.py": "c3fa7b47254a59884c53720643b55f68ca14c9a47cb41e5c7bbdf49b4e75a137", "runs/charts_w030c.json": "3237cf5447489b47a73584b16fde632ca76b510c3290214ae206351c7256f8f1", "runs/dl_ref.json": "79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0", "runs/f_w030.npy": "ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df"}, "utc_start": "2026-12-09T02:38:46+00:00"}
+dl_ref: exact KK point inside the chart_excl reference intervals; max |float - exact| = 9.126e-17 (widening 1e-15)
+self-test: folded f == four-term f at 5 random points
+exactify (independent): grad b_0(0).n = [-3.4422016e-11 +/- 7.72e-20], d/dmu = [-29.458662 +/- 3.41e-7], mu* = [-1.168485374e-12 +/- 1.94e-22] inside HEPT_MU [-1.1684855e-12, -1.1684853e-12]
+g(0) = ['[+/- 3.24e-47]', '[+/- 5.93e-48]', '[+/- 5.16e-47]', '[+/- 3.20e-47]', '[+/- 5.29e-47]']
+v'.n = [2.000000000 +/- 2e-14]
+  chart 1/1530 s +0.000000 hp -0.1711 q 0.028421 w 3.035e-02 B2 0.1448 E 0.999999999940 [0s]
+FAIL chart 35 (s +0.001836): condition (E)
+  chart 51/1530 s +0.002623 hp -0.1721 q 0.028147 w 3.118e-02 B2 0.1404 E 0.999999999970 [4s]
+  chart 101/1530 s +0.005247 hp -0.1731 q 0.027877 w 3.195e-02 B2 0.1359 E 1.000000000000 [7s]
+  chart 151/1530 s +0.007870 hp -0.1742 q 0.027612 w 3.272e-02 B2 0.1315 E 0.999999999940 [11s]
+FAIL chart 173 (s +0.009076): condition (E)
+FAIL chart 191 (s +0.010021): condition (E)
+  chart 201/1530 s +0.010493 hp -0.1752 q 0.027350 w 3.348e-02 B2 0.1270 E 0.999999999940 [15s]
+  chart 251/1530 s +0.013116 hp -0.1762 q 0.027093 w 3.425e-02 B2 0.1226 E 0.999999999940 [19s]
+  chart 301/1530 s +0.015740 hp -0.1772 q 0.026840 w 3.501e-02 B2 0.1183 E 1.000000000000 [22s]
+FAIL chart 349 (s +0.018310): condition (E)
+  chart 351/1530 s +0.018363 hp -0.1783 q 0.026590 w 3.577e-02 B2 0.1139 E 0.999999999940 [26s]
+  chart 401/1530 s +0.020986 hp -0.1793 q 0.026345 w 3.652e-02 B2 0.1095 E 0.999999999970 [30s]
+FAIL chart 447 (s +0.023452): condition (E)
+  chart 451/1530 s +0.023609 hp -0.1803 q 0.026103 w 3.727e-02 B2 0.1052 E 0.999999999940 [33s]
+FAIL chart 482 (s +0.025288): condition (E)
+  chart 501/1530 s +0.026233 hp -0.1814 q 0.025865 w 3.802e-02 B2 0.1008 E 0.999999999985 [37s]
+FAIL chart 539 (s +0.028279): condition (E)
+  chart 551/1530 s +0.028856 hp -0.1824 q 0.025631 w 3.875e-02 B2 0.0966 E 0.999999999970 [41s]
+FAIL chart 559 (s +0.029328): condition (E)
+  chart 601/1530 s +0.031479 hp -0.1834 q 0.025400 w 3.948e-02 B2 0.0923 E 0.999999999925 [45s]
+  chart 651/1530 s +0.034102 hp -0.1844 q 0.025173 w 4.020e-02 B2 0.0880 E 0.999999999925 [48s]
+FAIL chart 680 (s +0.035676): condition (E)
+  chart 701/1530 s +0.036726 hp -0.1855 q 0.024948 w 4.091e-02 B2 0.0838 E 0.999999999970 [52s]
+FAIL chart 728 (s +0.038195): condition (E)
+  chart 751/1530 s +0.039349 hp -0.1865 q 0.024728 w 4.161e-02 B2 0.0795 E 0.999999999970 [56s]
+FAIL chart 771 (s +0.040451): condition (E)
+  chart 801/1530 s +0.041972 hp -0.1875 q 0.024510 w 4.229e-02 B2 0.0752 E 0.999999999985 [60s]
+FAIL chart 806 (s +0.042287): condition (E)
+FAIL chart 842 (s +0.044176): condition (E)
+  chart 851/1530 s +0.044595 hp -0.1886 q 0.024296 w 4.296e-02 B2 0.0710 E 0.999999999970 [63s]
+FAIL chart 861 (s +0.045173): condition (E)
+FAIL chart 866 (s +0.045435): condition (E)
+FAIL chart 898 (s +0.047114): condition (E)
+  chart 901/1530 s +0.047219 hp -0.1896 q 0.024085 w 4.363e-02 B2 0.0668 E 0.999999999925 [67s]
+  chart 951/1530 s +0.049842 hp -0.1906 q 0.023877 w 4.428e-02 B2 0.0626 E 0.999999999940 [71s]
+FAIL chart 954 (s +0.050052): condition (E)
+FAIL chart 992 (s -0.001993): condition (E)
+  chart 1001/1530 s -0.002413 hp -0.1701 q 0.028687 w 2.946e-02 B2 0.1486 E 1.000000000000 [74s]
+FAIL chart 1029 (s -0.003934): condition (E)
+FAIL chart 1035 (s -0.004249): condition (E)
+  chart 1051/1530 s -0.005035 hp -0.1691 q 0.028980 w 2.849e-02 B2 0.1526 E 0.999999999970 [78s]
+FAIL chart 1059 (s -0.005507): condition (E)
+FAIL chart 1073 (s -0.006241): condition (E)
+FAIL chart 1074 (s -0.006294): condition (E)
+  chart 1101/1530 s -0.007657 hp -0.1681 q 0.029278 w 2.753e-02 B2 0.1566 E 0.999999999970 [82s]
+FAIL chart 1109 (s -0.008128): condition (E)
+FAIL chart 1126 (s -0.009019): condition (E)
+  chart 1151/1530 s -0.010277 hp -0.1670 q 0.029580 w 2.656e-02 B2 0.1606 E 0.999999999940 [85s]
+FAIL chart 1181 (s -0.011901): condition (E)
+  chart 1201/1530 s -0.012897 hp -0.1660 q 0.029888 w 2.560e-02 B2 0.1647 E 0.999999999970 [89s]
+FAIL chart 1208 (s -0.013316): condition (E)
+FAIL chart 1215 (s -0.013683): condition (E)
+FAIL chart 1234 (s -0.014678): condition (E)
+  chart 1251/1530 s -0.015516 hp -0.1650 q 0.030201 w 2.463e-02 B2 0.1687 E 0.999999999970 [93s]
+FAIL chart 1256 (s -0.015830): condition (E)
+FAIL chart 1265 (s -0.016301): condition (E)
+  chart 1301/1530 s -0.018134 hp -0.1640 q 0.030519 w 2.368e-02 B2 0.1727 E 1.000000000000 [96s]
+  chart 1351/1530 s -0.020751 hp -0.1629 q 0.030843 w 2.272e-02 B2 0.1767 E 1.000000000000 [100s]
+FAIL chart 1359 (s -0.021222): condition (E)
+  chart 1401/1530 s -0.023367 hp -0.1619 q 0.031172 w 2.177e-02 B2 0.1807 E 0.999999999940 [104s]
+FAIL chart 1422 (s -0.024518): condition (E)
+FAIL chart 1431 (s -0.024989): condition (E)
+FAIL chart 1450 (s -0.025983): condition (E)
+  chart 1451/1530 s -0.025983 hp -0.1609 q 0.031507 w 2.083e-02 B2 0.1847 E 1.000000000030 [107s]
+FAIL chart 1469 (s -0.026976): condition (E)
+FAIL chart 1478 (s -0.027447): condition (E)
+  chart 1501/1530 s -0.028597 hp -0.1599 q 0.031847 w 1.989e-02 B2 0.1886 E 1.000000000000 [111s]
+FAIL chart 1521 (s -0.029695): condition (E)
+FAIL chart 1523 (s -0.029799): condition (E)
+  chart 1530/1530 s -0.030113 hp -0.1593 q 0.032047 w 1.936e-02 B2 0.1910 E 0.999999999910 [113s]
+
+charts 1530  pairs 1529  cube radius r = rho (1 + 0) rounded up, 64 exact cells
+  (A) max half-plane value  (< 0): -0.159269256591   at chart 1529 (s -0.030113)
+  (B) max contraction q     (< 1): 0.0320471881628   at chart 1529 (s -0.030113)
+  (C) min w_1..w_5          (> 0): 0.0193554139696   at chart 1529 (s -0.030113)
+  (D) min beta2             (> 0): 0.0622915697887   at chart 954 (s +0.050052)
+  (E) max (eta+off)/((1-q) r)  (< 1): 1.00000000006   at chart 1256 (s -0.015830)
+  (E) min (1-q) r - eta - off (> 0): -3.49227105609e-15   at chart 1256 (s -0.015830)
+  (G) worst ratio 0.874421   (W) worst |v.(z_c'-z_c)|/eta_c 0.900000   (Ov) worst gap -6.3885e-05
+  vs producer export: max (q_indep - q_prod) 5.821e-11, max |off_indep - off_prod| 6.981e-18, max |hp - hp_prod| 2.728e-12, min w_indep - w_prod 1.180e-02, min B2_indep - B2_prod 4.879e-02
+s-coverage: [-0.030113, +0.050052] +- eta;  secs 113
+NOT CERTIFIED: 39 failures
+exit 1
+3cf880374f2d096a4c8b8d764d6c39405e5a3ab78fcd9602bbf29729faec57f2 *runs/tube_indep_w030c_d0.jsonl

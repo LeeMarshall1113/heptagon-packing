@@ -1,0 +1,38 @@
+job mode=obt tag=13 t0=[0.26, 0.28] (local replay)
+python 3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)] | platform Windows-11-10.0.26300-SP0
+numpy 2.5.4 C:\Users\hackathon\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Python\Python314\site-packages\numpy\__init__.py
+sha256 C:\Users\hackathon\Documents\GitHub\heptagon-infra\src\rig.py 173bb584fccca816ccd7fea572bd846e23ac3a705607f37bfc959b2b997a2317
+sha256 C:\Users\hackathon\Documents\GitHub\heptagon-infra\src\bnb2.py ce0f855987862fc1a324ba1d9c604bf9109c25f66cc71a088fe94e7025deecbc
+sha256 C:\Users\hackathon\Documents\GitHub\heptagon-infra\src\chart_excl.py 2110390daf534acedd444f630049b444427f92d299a747440bc27f0788bf9eab
+sha256 runs/f_w030.npy ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df
+sha256 runs\dl_ref.json 79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0
+sha256 runs/D5_nodes.npy 87d669a7419b037b801f753c173da484833a49ab2e00726375a8448d6ff1c020
+sha256 runs/D5_bins.json afa2c4ac0d7330f73feb17f0cb16cb6426a7b6889ceef306db626ace6fbd9b85
+env HEPT_DUAL2 = 1
+env HEPT_MU = [-1.1684855e-12, -1.1684853e-12]
+env HEPT_OBT4 = runs/D5_nodes.npy,runs/D5_bins.json
+argv ["runs/f_w030.npy", "3", "2", "1.5326754446782214", "40000", "{\"lo\": [2.548, 0, 0.8, 0.26, -1e-12, -1e-12], \"hi\": [4.0, 2.0, 3.5, 0.28, 0.8975979010266552, 0.8975979010266552]}"]
+  {'processed': 32161, 'infeasible': 2718, 'first': 5940, 'second': 11, 'dual': 84, 'split': 23408, 'stuck': 0} open 14,656 rate 511/s [63s]
+  {'processed': 77161, 'infeasible': 11387, 'first': 11048, 'second': 6238, 'dual': 4177, 'split': 44311, 'stuck': 0} open 11,462 rate 622/s [124s]
+  {'processed': 122161, 'infeasible': 20055, 'first': 15968, 'second': 12021, 'dual': 7956, 'split': 66161, 'stuck': 0} open 10,162 rate 655/s [187s]
+  {'processed': 167161, 'infeasible': 29725, 'first': 20806, 'second': 17690, 'dual': 11479, 'split': 87461, 'stuck': 0} open 7,762 rate 670/s [249s]
+  {'processed': 209161, 'infeasible': 37244, 'first': 25232, 'second': 22661, 'dual': 15721, 'split': 108303, 'stuck': 0} open 7,446 rate 670/s [312s]
+  {'processed': 254161, 'infeasible': 45702, 'first': 29779, 'second': 28274, 'dual': 19495, 'split': 130911, 'stuck': 0} open 7,662 rate 683/s [372s]
+  {'processed': 302161, 'infeasible': 56121, 'first': 35192, 'second': 33880, 'dual': 22465, 'split': 154503, 'stuck': 0} open 6,846 rate 698/s [433s]
+  {'processed': 350161, 'infeasible': 66968, 'first': 39452, 'second': 39452, 'dual': 26405, 'split': 177884, 'stuck': 0} open 5,608 rate 708/s [494s]
+  {'processed': 398161, 'infeasible': 76358, 'first': 44270, 'second': 44894, 'dual': 30685, 'split': 201954, 'stuck': 0} open 5,748 rate 714/s [558s]
+  {'processed': 446161, 'infeasible': 84638, 'first': 49559, 'second': 50531, 'dual': 34899, 'split': 226534, 'stuck': 0} open 6,908 rate 718/s [621s]
+  {'processed': 494161, 'infeasible': 96329, 'first': 53779, 'second': 56038, 'dual': 38536, 'split': 249479, 'stuck': 0} open 4,798 rate 724/s [683s]
+  {'processed': 542161, 'infeasible': 108185, 'first': 57678, 'second': 60264, 'dual': 42199, 'split': 273835, 'stuck': 0} open 5,510 rate 727/s [746s]
+  {'processed': 587161, 'infeasible': 116485, 'first': 64213, 'second': 64308, 'dual': 45201, 'split': 296954, 'stuck': 0} open 6,748 rate 728/s [807s]
+  {'processed': 632161, 'infeasible': 124060, 'first': 68204, 'second': 70871, 'dual': 51152, 'split': 317874, 'stuck': 0} open 3,588 rate 727/s [869s]
+  {'processed': 677099, 'infeasible': 131061, 'first': 72441, 'second': 74532, 'dual': 54924, 'split': 344141, 'stuck': 0} open 11,184 rate 725/s [933s]
+  {'processed': 728099, 'infeasible': 146423, 'first': 75332, 'second': 78599, 'dual': 59932, 'split': 367813, 'stuck': 0} open 7,528 rate 730/s [997s]
+  {'processed': 776099, 'infeasible': 158760, 'first': 78329, 'second': 82322, 'dual': 65651, 'split': 391037, 'stuck': 0} open 5,976 rate 734/s [1057s]
+  {'processed': 827099, 'infeasible': 173553, 'first': 81615, 'second': 85791, 'dual': 70658, 'split': 415482, 'stuck': 0} open 3,866 rate 739/s [1120s]
+  {'processed': 875099, 'infeasible': 184624, 'first': 85276, 'second': 90081, 'dual': 74899, 'split': 440219, 'stuck': 0} open 5,340 rate 740/s [1183s]
+  {'processed': 923099, 'infeasible': 197649, 'first': 88403, 'second': 93216, 'dual': 79671, 'split': 464160, 'stuck': 0} open 5,222 rate 743/s [1243s]
+  {'processed': 969241, 'infeasible': 208944, 'first': 92788, 'second': 95520, 'dual': 83412, 'split': 488577, 'stuck': 0} open 7,914 rate 743/s [1304s]
+  {'processed': 1017241, 'infeasible': 221721, 'first': 95127, 'second': 99564, 'dual': 89950, 'split': 510879, 'stuck': 0} open 4,518 rate 745/s [1366s]
+  {'processed': 1062767, 'infeasible': 236075, 'first': 97419, 'second': 102240, 'dual': 95114, 'split': 531919, 'stuck': 0} open 1,072 rate 744/s [1429s]
+{"processed": 1066185, "infeasible": 237646, "first": 97528, "second": 102376, "dual": 95543, "split": 533092, "stuck": 0, "done": true, "open": 0, "secs": 1441.2602379322052, "stuck_this_run": 0, "stuck_prior": 0, "stuck_prior_known": true, "resumes": 0, "target": 1.5326754446782214, "region": {"lo": [2.548, 0, 0.8, 0.26, -1e-12, -1e-12], "hi": [4.0, 2.0, 3.5, 0.28, 0.8975979010266552, 0.8975979010266552]}, "rate": 739.7588387851936}

@@ -1,0 +1,139 @@
+ce0f855987862fc1a324ba1d9c604bf9109c25f66cc71a088fe94e7025deecbc *src/bnb2.py
+173bb584fccca816ccd7fea572bd846e23ac3a705607f37bfc959b2b997a2317 *src/rig.py
+eeeaa0d2ac7fe8b7c9fb8138ee46e926844c80dfb8f088b9dd87a997fd8f2859 *src/test_stuck_resume.py
+2026-12-09T02:31:42Z
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 4
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 6
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 10
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 12
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 16
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 18
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 22
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 24
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 28
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 32
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 36
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+reference run: {"processed": 97, "stuck": 40, "infeasible": 9, "split": 48, "done": true}
+PASS reference run has stuck boxes (the test is meaningful)
+PASS reference run: stuck_this_run == stuck, prior 0
+PASS (1) interrupted run is not done
+  resumed 2 open boxes; prior stuck 0 (known True), resume number 1
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 4
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 6
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 10
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 12
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 16
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 18
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 22
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 24
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 28
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 32
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 36
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+PASS (1) resumed run reports cumulative stuck == S0
+PASS (1) prior + this run add up
+PASS (1) resumes == 1, prior known
+PASS (1) stuck-box multiset == reference
+     (old driver would have printed stuck 40 here instead of 40)
+  resumed 2 open boxes; prior stuck 0 (known True), resume number 1
+  resumed 4 open boxes; prior stuck 0 (known True), resume number 2
+  resumed 6 open boxes; prior stuck 0 (known True), resume number 3
+  resumed 10 open boxes; prior stuck 0 (known True), resume number 4
+  resumed 14 open boxes; prior stuck 0 (known True), resume number 5
+  resumed 18 open boxes; prior stuck 0 (known True), resume number 6
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 4
+PASS (2) chain reached a dump with stuck boxes before the end
+  resumed 14 open boxes; prior stuck 4 (known True), resume number 7
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 6
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 10
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 12
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 16
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 18
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 22
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 24
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 28
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 32
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 36
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+PASS (2) chained resume: cumulative stuck == S0
+PASS (2) chained resume: resumes counts every hop
+PASS (2) stuck-box multiset == reference
+  checkpoint 1 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 2 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 4 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 6 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 10 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 14 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 18 open boxes, stuck so far 0 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 4
+  checkpoint 14 open boxes, stuck so far 4 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 6
+  checkpoint 10 open boxes, stuck so far 6 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 14 open boxes, stuck so far 6 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 10
+  checkpoint 10 open boxes, stuck so far 10 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 12
+  checkpoint 6 open boxes, stuck so far 12 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 10 open boxes, stuck so far 12 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 14 open boxes, stuck so far 12 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 16
+  checkpoint 10 open boxes, stuck so far 16 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 18
+  checkpoint 6 open boxes, stuck so far 18 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 10 open boxes, stuck so far 18 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 22
+  checkpoint 6 open boxes, stuck so far 22 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 24
+  checkpoint 2 open boxes, stuck so far 24 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 4 open boxes, stuck so far 24 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 8 open boxes, stuck so far 24 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 12 open boxes, stuck so far 24 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 28
+  checkpoint 8 open boxes, stuck so far 28 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 32
+  checkpoint 4 open boxes, stuck so far 32 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  checkpoint 8 open boxes, stuck so far 32 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 36
+  checkpoint 4 open boxes, stuck so far 36 -> C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\ck.npy
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+  resumed 4 open boxes; prior stuck 36 (known True), resume number 1
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+PASS (3) final checkpoint carried stuck boxes
+PASS (3) resume from checkpoint: cumulative stuck == S0
+PASS (3) stuck-box multiset == reference
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 4
+PASS (4) abort-on-stuck stops early
+  resumed 14 open boxes; prior stuck 4 (known True), resume number 1
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 6
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 10
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 12
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 16
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 18
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 22
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 24
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 28
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 32
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 36
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+PASS (4) resume after abort: cumulative stuck == S0
+PASS (4) stuck-box multiset == reference
+PASS (6) resume without sidecar is refused
+WARNING: resuming from C:\Users\HACKAT~1\AppData\Local\Temp\stuck_test_dapccbhd\legacy.npy without a state sidecar: stuck boxes before this resume are UNKNOWN (stuck_prior_known false)
+  resumed 2 open boxes; prior stuck 0 (known False), resume number 1
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 4
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 6
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 10
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 12
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 16
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 18
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 22
+  STUCK: 2 box(es) narrower than minw=0.025 not closed; cumulative 24
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 28
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 32
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 36
+  STUCK: 4 box(es) narrower than minw=0.025 not closed; cumulative 40
+PASS (6) legacy resume reports stuck_prior_known false
+PASS (7) mismatched sidecar is refused
+ALL PASS
+exit 0
