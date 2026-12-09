@@ -16,6 +16,35 @@ import sys, itertools, time, json
 sys.path.insert(0, 'src')
 import numpy as np
 from flint import arb, arb_series, arb_mat, ctx
+
+def _sha256(path):
+    import hashlib
+    with open(path, 'rb') as fh: return hashlib.sha256(fh.read()).hexdigest()
+
+def provenance_block():
+    """Everything needed to tie the exported charts to the code and data that produced them
+    (referee 2026-12-08, weak point 2): sha256 of every code and data input, argv, cwd,
+    interpreter and library versions, HEPT_* environment, UTC start time."""
+    import os, platform, datetime, flint
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = ['local_tube_arb.py', 'local_radius_arb.py', 'local_lemma_arb.py', 'f_arb.py']
+    prov = dict(script='local_tube_arb.py',
+                utc_start=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
+                argv=sys.argv[1:], cwd=os.getcwd(),
+                python=sys.version.replace('\n', ' '), platform=platform.platform(),
+                numpy=np.__version__, numpy_file=np.__file__,
+                flint=getattr(flint, '__version__', '?'), flint_file=flint.__file__, ctx_prec=128,
+                env={k: v for k, v in sorted(os.environ.items()) if k.startswith('HEPT_')},
+                sha256={})
+    for c in code:
+        prov['sha256']['src/' + c] = _sha256(os.path.join(here, c))
+    if os.environ.get('HEPT_F'):
+        prov['sha256'][os.environ['HEPT_F']] = _sha256(os.environ['HEPT_F'])
+    return prov
+
+if __name__ == '__main__':
+    PROV = provenance_block()
+    print('PROVENANCE', json.dumps(PROV, sort_keys=True), flush=True)
 import local_radius_arb as LR
 from local_radius_arb import b_series, g_series, halfplanes_other, CONTACTS, coef, ORD
 ctx.prec = 128
@@ -153,5 +182,13 @@ if __name__ == '__main__':
             if not r['ok']: break
             s = s_new; last_eta = min(r['eta'], last_eta) if r['eta'] > 0 else last_eta
             # each chart covers [s - eta, s + eta]; next center spaced by 0.9*eta keeps overlap
-    json.dump(out, open(f'runs/tube_rho{rho}_n{n}' + ('_f' if FPATH else '') + '.json', 'w'))
+    opath = sys.argv[4] if len(sys.argv) > 4 else f'runs/tube_rho{rho}_n{n}' + ('_f' if FPATH else '') + '.json'
+    with open(opath, 'w') as fo: json.dump(out, fo)
+    import datetime
+    PROV.update(output=opath, output_sha256=_sha256(opath), charts=len(out), charts_ok=sum(1 for r in out if r['ok']),
+                secs=round(time.time()-t0, 1),
+                utc_end=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'))
+    with open(opath + '.provenance.json', 'w') as fo: json.dump(PROV, fo, indent=1, sort_keys=True)
+    print('OUTPUT', opath, 'sha256', PROV['output_sha256'], flush=True)
+    print('PROVENANCE_END', json.dumps(PROV, sort_keys=True), flush=True)
     print('secs', round(time.time()-t0, 1))

@@ -17,14 +17,23 @@ Bounding ladder for each box (cheap to expensive):
 import numpy as np, sys, os, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rig import R, rcos, rsin, ratan, PIO2, PI, dn, up
+from rig import require, require_not, check_encloses_pi_multiple, check_encloses_cos_pi7
 
 U_ = R(np.float64(0.9009688679024191), np.nextafter(np.float64(0.9009688679024191), np.inf))  # cos(pi/7)
 _ul = 0.9009688679024191
 U_ = R(np.nextafter(_ul, -np.inf), np.nextafter(_ul, np.inf))
 TWO_U_HI = float(np.nextafter(2*_ul, np.inf)) * (1 + 1e-15)
-PI7 = PI*(1.0/7.0)          # interval enclosure of pi/7
+PI7 = PI*(1.0/7.0)          # interval enclosure of pi/7 (fl(1/7) != 1/7: enclosed only via PI's widening, INV-3)
 P7I = PI*(2.0/7.0)          # 2pi/7
 NV = 6
+# INV-3 (INVARIANTS.md): the constants enclose what they name, checked in exact rationals at import
+check_encloses_pi_multiple(PI7, 1, 7, 'bnb2.PI7'); check_encloses_pi_multiple(P7I, 2, 7, 'bnb2.P7I')
+check_encloses_cos_pi7(U_.lo, U_.hi, 'bnb2.U_')
+def _check_E2():
+    from fractions import Fraction as Fr
+    E2 = dn(dn(U_.lo*2)**2)                      # the edge-length^2 threshold used by infeasible()
+    require(Fr(float(E2)) < 4*Fr(float(U_.lo))**2, 'infeasible(): E2 < (2u)^2')
+_check_E2()
 
 # ------------------------- AD (order 1 or 2) over R -------------------------
 def _z(n): return R(np.zeros(n))
@@ -195,7 +204,15 @@ def infeasible(B, gaps=None):
 # ------------------------- bounds -------------------------
 def box_R(B): return [R(B[:, k, 0], B[:, k, 1]) for k in range(6)]
 def ctr_R(B):
-    c = B.mean(2); return [R(c[:, k]) for k in range(6)], c
+    c = B.mean(2)
+    # INV-5: the clamped ratan in b_A equals atan at the expansion point only if both atan
+    # arguments (d - x)/y and x/y are >= 0 there; then the segment from the centre to any feasible
+    # point (x <= d/2) stays in {d > x}, where the mean-value/Taylor forms are exact identities.
+    require_not(c[:, 0] - c[:, 1] <= 0.0, 'box centre must have d_c - x_c > 0 (ratan clamp, INV-5)')
+    require_not((c[:, 1] < 0.0) | (c[:, 2] <= 0.0), 'box centre must have x_c >= 0, y_c > 0 (INV-5)')
+    # INV-7: the float centre lies in the box (half_w then bounds |p - c| outward)
+    require_not((c < B[:, :, 0]) | (c > B[:, :, 1]), 'float centre inside its box (INV-7)')
+    return [R(c[:, k]) for k in range(6)], c
 
 def half_w(B):
     """outward-rounded half-widths about the float centre c = B.mean(2):
@@ -229,7 +246,7 @@ def lb_second(F, B):
     return taylor2_lb(c1.v, c1.g, H2.H, h), c1, H2
 
 DUAL2 = os.environ.get('HEPT_DUAL2') == '1'
-STUCK_DUMP = os.environ.get('HEPT_STUCK'); STUCK_LIST = []
+STUCK_DUMP = os.environ.get('HEPT_STUCK')       # optional .npy for ALL stuck boxes (cumulative over resumes)
 STOP_REQ = [False]       # graceful stop: SIGTERM -> dump open boxes and exit as TIMEOUT
 def _on_term(signum, frame): STOP_REQ[0] = True
 try:
@@ -282,6 +299,13 @@ class ObtTable4:
         b = json.load(open(binpath)); self.rb = np.array(b['rb']); self.cb = np.array(b['cb'])
         self.Dn = np.load(Dpath); self.RTH = self.rb[0]
         self.nr, self.nc = len(self.rb)-1, len(self.cb)-1
+        # INV-10: the table spans every edge length and cosine that occurs, and is 0 on its first two
+        # rows, so clipping r at rb[0] (= fl(RTH), 2.7e-16 above the exact RTH) and treating D as 0
+        # below rb[0] define the same charge function on the donor and the receiver side.
+        require(self.rb[-1] >= 4.0 and self.cb[0] <= -1.0 and self.cb[-1] >= 0.0, 'ObtTable4 covers r <= 4, cos in [-1, 0]')
+        require(np.all(np.diff(self.rb) > 0) and np.all(np.diff(self.cb) > 0), 'ObtTable4 grids increasing')
+        require(np.all(self.Dn[:2] == 0.0), 'ObtTable4 rows 0 and 1 are zero (clip at rb[0] is harmless)')
+        require(np.all(np.isfinite(self.Dn)), 'ObtTable4 nodes finite')
         self.revn = np.maximum.accumulate(self.Dn[:, ::-1], axis=1)[:, ::-1]   # revn[i,j] = max_{j'>=j} Dn[i,j']
     def _cell(self, grid, v, n):
         return np.clip(np.searchsorted(grid, v, side='right')-1, 0, n-1)
@@ -342,6 +366,11 @@ def obtuse_extra(B):
     cg = _cos_at(c2, c0, c1)          # angle at c2, opposite edge 01 (the longest edge)
     ca12 = _cos_at(c0, c1, c2)        # angle at c0, opposite edge 12
     ca20 = _cos_at(c1, c2, c0)        # angle at c1, opposite edge 20
+    # INV-9: dhat_ub/d_lb map a non-finite input to charge 0, which is the UNSAFE direction for
+    # dhat_ub. The inputs are finite because every canonical box is a nondegenerate triangle
+    # (y >= 0.8, edges >= 2u); fail loudly if that ever stops being true.
+    for nm, iv in (('r01', r01), ('r12', r12), ('r20', r20), ('cg', cg), ('ca12', ca12), ('ca20', ca20)):
+        require(np.all(np.isfinite(iv.lo)) and np.all(np.isfinite(iv.hi)), f'obtuse_extra: {nm} finite (INV-9)')
     inc_short = OBT.dhat_ub(r12, ca12) + OBT.dhat_ub(r20, ca20)
     certain_obt = cg.hi < 0
     certain_non = cg.lo >= 0
@@ -412,17 +441,91 @@ def _min_vertex(c, pair, oflag, k):
     return best
 
 # ------------------------- driver -------------------------
+# ---- stuck-box bookkeeping across checkpoints and resumes (referee 2026-12-08, weak point 4) ----
+# A box narrower than minw that no bound closes is "stuck": it is NOT certified. Soundness needs
+# the total number of stuck boxes over the whole run, including every run before a resume, to be
+# 0. Every checkpoint / timeout dump is therefore written as the usual plain .npy stack PLUS a
+# sidecar '<file>.state.json' holding the cumulative stuck count, every stuck box so far, the
+# cumulative counters and the sha256 of the stack file it belongs to. A resume reads the sidecar,
+# checks the sha, and continues the counts; a resume file without a sidecar is refused unless
+# HEPT_LEGACY_RESUME=1, and then the final line says stuck_prior_known: false.
+# HEPT_ABORT_ON_STUCK=1 stops the run at the first stuck box instead (dumping as on a timeout).
+STATE_FORMAT = 'bnb2-stuck-state-1'
+
+def _file_sha(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''): h.update(chunk)
+    return h.hexdigest()
+
+def _npy_path(p): return p if p.endswith('.npy') else p + '.npy'     # where np.save(p) writes
+
+def save_with_state(path, stack, state):
+    """Atomically write the stack to exactly `path` (plain .npy format, as before) and then its
+    state sidecar. A crash between the two leaves a sha mismatch, which a resume refuses."""
+    tmp = path + '.tmp.npy'
+    np.save(tmp, stack); sha = _file_sha(tmp); os.replace(tmp, path)
+    S = dict(state, format=STATE_FORMAT, stack_file_sha256=sha, stack_len=int(len(stack)))
+    tmpj = path + '.state.json.tmp'
+    with open(tmpj, 'w') as fo: json.dump(S, fo)
+    os.replace(tmpj, path + '.state.json')
+    return path
+
+def load_resume(path):
+    """-> (stack, prior) where prior = dict(stuck_total, stuck_boxes, resumes, counts, known)."""
+    stack = np.load(path)
+    spath = os.environ.get('HEPT_RESUME_STATE', path + '.state.json')
+    if os.path.exists(spath):
+        with open(spath) as fh: S = json.load(fh)
+        require(S.get('format') == STATE_FORMAT, f'resume state {spath}: unknown format')
+        require(S['stack_file_sha256'] == _file_sha(path),
+                f'resume state {spath} belongs to a different stack file (sha mismatch); stuck history unknown')
+        require(S['stack_len'] == len(stack), 'resume state stack length matches')
+        return stack, dict(stuck_total=int(S['stuck_total']), stuck_boxes=S['stuck_boxes'],
+                           resumes=int(S['resumes']) + 1, counts=S['counts_cumulative'], known=True)
+    if os.environ.get('HEPT_LEGACY_RESUME') == '1':
+        print(f'WARNING: resuming from {path} without a state sidecar: stuck boxes before this resume '
+              'are UNKNOWN (stuck_prior_known false)', flush=True)
+        return stack, dict(stuck_total=0, stuck_boxes=[], resumes=1, counts={}, known=False)
+    raise RuntimeError(f'resume file {path} has no state sidecar {spath}: the stuck count before the '
+                       'resume would be lost. Set HEPT_LEGACY_RESUME=1 to accept an unknown prior count.')
+
 def run(F, region, target, tlimit, minw=1e-7, batch=3000, log_every=60, dump=None, use2=True):
     lo = np.array(region['lo'], float); hi = np.array(region['hi'], float)
+    # INV-5 precondition: d >= 1.8, 0 <= x <= 2, y > 0 make every unpruned box centre have d_c > x_c
+    require(lo[0] >= 1.8 and lo[1] >= 0.0 and hi[1] <= 2.0 and lo[2] > 0.0, 'region: d >= 1.8, 0 <= x <= 2, y > 0 (INV-5)')
     stack = np.stack([lo, hi], -1)[None]
-    if os.environ.get('HEPT_RESUME'): stack = np.load(os.environ['HEPT_RESUME'])
-    st = dict(processed=0, infeasible=0, first=0, second=0, dual=0, split=0, stuck=0)
+    prior = dict(stuck_total=0, stuck_boxes=[], resumes=0, counts={}, known=True)
+    if os.environ.get('HEPT_RESUME'):
+        stack, prior = load_resume(os.environ['HEPT_RESUME'])
+        print(f'  resumed {len(stack):,} open boxes; prior stuck {prior["stuck_total"]} '
+              f'(known {prior["known"]}), resume number {prior["resumes"]}', flush=True)
+    if len(stack):
+        require(np.all(stack[:, 0, 0] >= 1.8) and np.all(stack[:, 1, 0] >= 0.0) and np.all(stack[:, 1, 1] <= 2.0)
+                and np.all(stack[:, 2, 0] > 0.0) and np.all(stack[:, :, 0] <= stack[:, :, 1]), 'stack boxes well formed (INV-5)')
+    stuck_boxes = [np.asarray(prior['stuck_boxes'], float).reshape(-1, 6, 2)]
+    abort_on_stuck = os.environ.get('HEPT_ABORT_ON_STUCK') == '1'
+    st = dict(processed=0, infeasible=0, first=0, second=0, dual=0, split=0, stuck=prior['stuck_total'])
+    st_run = dict(stuck=0)
+    def state_now():
+        cum = {k: prior['counts'].get(k, 0) + v for k, v in st.items() if k != 'stuck'}
+        cum['stuck'] = st['stuck']
+        return dict(stuck_total=st['stuck'], stuck_boxes=np.concatenate(stuck_boxes).tolist(),
+                    resumes=prior['resumes'], counts_cumulative=cum, stuck_prior_known=prior['known'])
+    def finish(done):
+        allstuck = np.concatenate(stuck_boxes)
+        if STUCK_DUMP and len(allstuck): np.save(STUCK_DUMP, allstuck)
+        st.update(done=done, open=len(stack) if not done else 0, secs=time.time()-t0,
+                  stuck_this_run=st_run['stuck'], stuck_prior=prior['stuck_total'] if prior['known'] else None,
+                  stuck_prior_known=prior['known'], resumes=prior['resumes'])
+        return st
     t0 = time.time(); last = t0
     ckpt = os.environ.get('HEPT_CKPT'); ck_every = float(os.environ.get('HEPT_CKPT_EVERY', '600')); last_ck = t0
     while len(stack):
         if ckpt and time.time() - last_ck > ck_every:
-            np.save(ckpt + '.tmp.npy', stack); os.replace(ckpt + '.tmp.npy', ckpt); last_ck = time.time()
-            print(f'  checkpoint {len(stack):,} open boxes -> {ckpt}', flush=True)
+            save_with_state(ckpt, stack, state_now()); last_ck = time.time()
+            print(f'  checkpoint {len(stack):,} open boxes, stuck so far {st["stuck"]} -> {ckpt}', flush=True)
         bt = stack[-batch:]; stack = stack[:-batch]; st['processed'] += len(bt)
         inf, gaps = infeasible(bt); st['infeasible'] += int(inf.sum())
         tg = np.full(len(bt), target) if OBT is None else up(target + up(obtuse_extra(bt)))
@@ -448,10 +551,19 @@ def run(F, region, target, tlimit, minw=1e-7, batch=3000, log_every=60, dump=Non
         if len(keep):
             w = keep[:, :, 1] - keep[:, :, 0]; jj = np.argmax(w, 1)
             small = w[np.arange(len(keep)), jj] < minw
-            st['stuck'] += int(small.sum())
-            if small.any() and STUCK_DUMP is not None: STUCK_LIST.append(keep[small][:200])
+            nst = int(small.sum())
+            if nst:
+                st['stuck'] += nst; st_run['stuck'] += nst
+                stuck_boxes.append(keep[small].copy())          # kept (all of them), never just dropped
+                print(f'  STUCK: {nst} box(es) narrower than minw={minw} not closed; cumulative {st["stuck"]}', flush=True)
             keep = keep[~small]; jj = jj[~small]
+            if nst and abort_on_stuck:
+                stack = np.concatenate([stack, keep]) if len(stack) else keep
+                if dump: save_with_state(_npy_path(dump), stack, state_now())
+                r = finish(False); r['aborted'] = 'stuck'; return r
             mid = 0.5*(keep[np.arange(len(keep)), jj, 0] + keep[np.arange(len(keep)), jj, 1])
+            ar = np.arange(len(keep))
+            require_not((mid < keep[ar, jj, 0]) | (mid > keep[ar, jj, 1]), 'split point inside the box (INV-8)')
             L = keep.copy(); Rr = keep.copy()
             L[np.arange(len(keep)), jj, 1] = mid; Rr[np.arange(len(keep)), jj, 0] = mid
             st['split'] += len(keep)
@@ -460,11 +572,9 @@ def run(F, region, target, tlimit, minw=1e-7, batch=3000, log_every=60, dump=Non
             el = time.time() - t0
             print(f'  {st} open {len(stack):,} rate {st["processed"]/el:,.0f}/s [{el:.0f}s]', flush=True); last = time.time()
         if time.time() - t0 > tlimit or STOP_REQ[0]:
-            if dump: np.save(dump, stack)
-            if STUCK_DUMP and STUCK_LIST: np.save(STUCK_DUMP, np.concatenate(STUCK_LIST))
-            st.update(done=False, open=len(stack), secs=time.time()-t0); return st
-    if STUCK_DUMP and STUCK_LIST: np.save(STUCK_DUMP, np.concatenate(STUCK_LIST))
-    st.update(done=True, open=0, secs=time.time()-t0); return st
+            if dump: save_with_state(_npy_path(dump), stack, state_now())
+            return finish(False)
+    return finish(True)
 
 def _subA(a, m):
     H = {k: a.H[k][m] for k in a.H} if a.o == 2 else None
@@ -548,6 +658,8 @@ if __name__ == '__main__':
     _here = os.path.dirname(os.path.abspath(__file__))
     _files = [os.path.join(_here, 'rig.py'), os.path.join(_here, 'bnb2.py'), os.path.join(_here, 'chart_excl.py'), cpath,
               os.path.join(os.path.dirname(cpath), 'dl_ref.json'), os.environ.get('HEPT_RESUME')]
+    if os.environ.get('HEPT_RESUME'):
+        _files.append(os.environ.get('HEPT_RESUME_STATE', os.environ['HEPT_RESUME'] + '.state.json'))
     for _k in ('HEPT_OBT', 'HEPT_OBT4'):
         if os.environ.get(_k): _files += os.environ[_k].split(',')
     if os.environ.get('HEPT_CHARTS'): _files.append(os.environ['HEPT_CHARTS'])

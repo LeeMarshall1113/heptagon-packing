@@ -22,8 +22,9 @@ lo, hi = [(a, b) for t, a, b in jobs(mode) if t == tag][0]
 env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", HEPT_MU="[-1.1684855e-12, -1.1684853e-12]", HEPT_DUAL2="1")
 if mode == "main": env["HEPT_CHARTS"] = "runs/charts_w030c.json"
 else: env["HEPT_OBT4"] = "runs/D5_nodes.npy,runs/D5_bins.json"
-os.makedirs("runs/replay_a1", exist_ok=True)
-with open(f"runs/replay_a1/{mode}_k{tag}.log", "w") as fo:
+outdir = sys.argv[3] if len(sys.argv) > 3 else "runs/replay_a1"   # optional: keep the a1 replay logs intact
+os.makedirs(outdir, exist_ok=True)
+with open(f"{outdir}/{mode}_k{tag}.log", "w") as fo:
     fo.write(f"job mode={mode} tag={tag} t0=[{lo!r}, {hi!r}] (local replay)\n"); fo.flush()
     subprocess.run([sys.executable, "src/bnb2.py", "runs/f_w030.npy", "3", "2", "1.5326754446782214", "40000", json.dumps(region(mode, lo, hi))],
                    stdout=fo, stderr=subprocess.STDOUT, env=env)

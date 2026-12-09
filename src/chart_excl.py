@@ -14,11 +14,16 @@ then monotonicity along w > 0 inside each chart. g_k < 0 forces overlap inside a
 import json, numpy as np, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rig import R, rcos, rsin, PI, PIO2
+from rig import require, check_encloses_pi_multiple, check_encloses_cos_pi7
 U_lo, U_hi = np.nextafter(0.9009688679024191, -np.inf), np.nextafter(0.9009688679024191, np.inf)
 UR = R(U_lo, U_hi)
 PI7 = PI*(1.0/7.0); P7I = PI*(2.0/7.0)
 W = 1e-15
 KROT = -2      # ph = -t1 - 2*(2pi/7) for the canonical DL labelling
+# INV-3 (INVARIANTS.md), exact rational checks at import
+check_encloses_pi_multiple(PI7, 1, 7, 'chart_excl.PI7'); check_encloses_pi_multiple(P7I, 2, 7, 'chart_excl.P7I')
+check_encloses_cos_pi7(U_lo, U_hi, 'chart_excl.UR')
+DL_CONTACTS = [(0, 2, 4, 1), (1, 0, 0, 3), (1, 2, 5, 2), (2, 0, 1, 4), (2, 1, 2, 5)]
 
 class Charts:
     def __init__(self, tube_json, ref_json):
@@ -31,6 +36,17 @@ class Charts:
         self.zc = np.array([c['zc'] for c in self.ch])
         self.Jlo = np.array([c['Jlo'] for c in self.ch]); self.Jhi = np.array([c['Jhi'] for c in self.ch])
         self.rho = np.array([c['rho'] for c in self.ch]); self.eta = np.array([c['eta'] for c in self.ch])
+        # INV-11: the membership test is sound for any chart matrix inside [Jlo, Jhi]; the tube
+        # theorem needs one common s-functional (row 6) in every chart, eta <= rho, the DL contacts,
+        # and reference points whose +/-W widening exceeds the float rounding of C0 -/+ W.
+        require(len(self.ch) > 0 and np.all(self.Jlo <= self.Jhi), 'charts: Jlo <= Jhi entrywise (INV-11)')
+        require(np.all(self.Jlo[:, 5, :] == self.Jlo[0, 5, :]) and np.all(self.Jhi[:, 5, :] == self.Jhi[0, 5, :]),
+                'charts: row 6 (the s-functional v) identical in every chart (INV-11)')
+        require(np.all(np.isfinite(self.zc)) and np.all(np.isfinite(self.Jlo)) and np.all(np.isfinite(self.Jhi)), 'charts finite')
+        require(np.all(self.eta > 0) and np.all(self.eta <= self.rho) and np.all(np.isfinite(self.rho)), 'charts: 0 < eta <= rho')
+        require(self.contacts == DL_CONTACTS, 'dl_ref contacts are the five DL contacts')
+        for iv in self.t1ref + self.p2ref:
+            require(float(iv.lo) < float(iv.hi) and float(iv.hi) - float(iv.lo) > 1.5*W, 'dl_ref widening intact (INV-11)')
         # canonical DL (for a cheap pre-filter)
         self.dl = np.array([1.9149801, 0.8896, 1.6007, 0.7941123, 0.3453134, 0.3453134])
 
