@@ -8,16 +8,17 @@
  "charts": 1531,
  "charts_ok": 1530,
  "ctx_prec": 128,
- "cwd": "C:\\Users\\hackathon\\Documents\\GitHub\\heptagon-infra",
+ "cwd": "<repo>/",
  "env": {
   "HEPT_F": "runs/f_w030.npy"
  },
  "flint": "0.9.0",
- "flint_file": "C:\\Users\\hackathon\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\Roaming\\Python\\Python314\\site-packages\\flint\\__init__.py",
+ "flint_file": "<home>/site-packages/flint\\__init__.py",
  "numpy": "2.5.4",
- "numpy_file": "C:\\Users\\hackathon\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\Roaming\\Python\\Python314\\site-packages\\numpy\\__init__.py",
+ "numpy_file": "<home>/site-packages/numpy\\__init__.py",
  "output": "runs/tube_w030_prov.json",
  "output_sha256": "3237cf5447489b47a73584b16fde632ca76b510c3290214ae206351c7256f8f1",
+ "path_normalisation": "paths normalised in v1.1: see CHANGES-v1.1.md",
  "platform": "Windows-11-10.0.26300-SP0",
  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
  "script": "local_tube_arb.py",
@@ -31,4 +32,4 @@
  },
  "utc_end": "2026-12-09T02:37:25+00:00",
  "utc_start": "2026-12-09T02:22:07+00:00"
-}
+}

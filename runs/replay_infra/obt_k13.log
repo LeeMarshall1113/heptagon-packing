@@ -1,9 +1,10 @@
+# paths normalised in v1.1: see CHANGES-v1.1.md
 job mode=obt tag=13 t0=[0.26, 0.28] (local replay)
 python 3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)] | platform Windows-11-10.0.26300-SP0
-numpy 2.5.4 C:\Users\hackathon\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Python\Python314\site-packages\numpy\__init__.py
-sha256 C:\Users\hackathon\Documents\GitHub\heptagon-infra\src\rig.py 173bb584fccca816ccd7fea572bd846e23ac3a705607f37bfc959b2b997a2317
-sha256 C:\Users\hackathon\Documents\GitHub\heptagon-infra\src\bnb2.py ce0f855987862fc1a324ba1d9c604bf9109c25f66cc71a088fe94e7025deecbc
-sha256 C:\Users\hackathon\Documents\GitHub\heptagon-infra\src\chart_excl.py 2110390daf534acedd444f630049b444427f92d299a747440bc27f0788bf9eab
+numpy 2.5.4 <home>/site-packages/numpy\__init__.py
+sha256 <repo>/src/rig.py 173bb584fccca816ccd7fea572bd846e23ac3a705607f37bfc959b2b997a2317
+sha256 <repo>/src/bnb2.py ce0f855987862fc1a324ba1d9c604bf9109c25f66cc71a088fe94e7025deecbc
+sha256 <repo>/src/chart_excl.py 2110390daf534acedd444f630049b444427f92d299a747440bc27f0788bf9eab
 sha256 runs/f_w030.npy ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df
 sha256 runs\dl_ref.json 79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0
 sha256 runs/D5_nodes.npy 87d669a7419b037b801f753c173da484833a49ab2e00726375a8448d6ff1c020

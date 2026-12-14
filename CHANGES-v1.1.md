@@ -31,3 +31,14 @@ These address first-referee weak points 2-4. Note that they change the sha256 of
 - First-referee #5 is open (stale text, uncertified dl_ref enclosure). Only the text items above were corrected; no certification of the dl_ref enclosure is added here.
 - There are no per-box certificates for (M) and (O): 125,567,950 boxes were discarded by one interval engine (`rig.py` + `bnb2.py`), and every replay, including the referee's, reruns the same code.
 - Other LOW items from the Fable report are not addressed in text or code: libm `pow` and the IEEE round-to-nearest assumption in the `rig.py` docstring (issue 3, partly covered by INVARIANTS.md), the unchecked q <= 1/2 condition in the tube scripts (issue 7; the referee measured max q = 0.0320472), and the d/rho margin remark.
+
+## Path normalisation
+
+Scripts and logs added on this branch had machine-specific absolute paths. They were normalised as follows; no measured value, count or hash was changed.
+
+- Repo root, in any spelling (Windows backslash, forward slash, /c/..., /mnt/c/..., JSON-escaped): replaced by `<repo>/`, and the rest of that path uses `/` (e.g. `<repo>/src/rig.py`).
+- Temporary directories (the per-user Temp folder, its 8.3 short form, /tmp): replaced by `<tmp>/`.
+- Any other home-directory path: replaced by `<home>/`. The per-user Python site-packages directory (numpy and flint import paths) becomes `<home>/site-packages/`.
+- Each touched log starts with the line `# paths normalised in v1.1: see CHANGES-v1.1.md`; the provenance JSON has the top-level key `path_normalisation`.
+- Shell scripts (`runs/replay_infra.sh`, `runs/tube_indep.sh`, `runs/tube_prov.sh`) now start with `cd "$(dirname "$0")/.."` and call `python` from PATH. PYTHONPATH exports and the machine-local scheduling and flag-check lines were removed.
+- Hashes: the sha256 values in these files are of file contents (src, runs inputs and outputs), none of which changed, so none was recomputed. Recomputed hashes: none. In the log lines `sha256 <path> <hash>` and in the provenance sha256 map only the path string changed, not the hash.
