@@ -51,3 +51,5 @@ The same substitutions were applied to the v1.0 scripts and logs, with two addit
 - Scripts `runs/replay_a1.sh` and `runs/k38_shards.sh`: now start with `cd "$(dirname "$0")/.."`, call `python` from PATH, PYTHONPATH removed.
 - `NOTES.md`, `AUDIT-2026-11-04.md`, `AUDIT2-2026-11-05.md`: job-scheduler and interactive-use-flag wording replaced by neutral prose ("under a memory cap", "machine not in interactive use"); executable paths replaced by `python`. No numbers or results changed.
 - Hashes recomputed: none. The sha256 values in the logs cover `src/rig.py`, `src/bnb2.py`, `src/chart_excl.py` and input data, which are unchanged; only the path text beside them changed. No stored hash covers any file edited in this pass.
+
+- Cloud dashboard URLs in runs/sweep_*_driver.log (which carried the account name and app id) are replaced by `https://modal.com/apps/<account>/<env>/<app-id>`. No hashes are affected.

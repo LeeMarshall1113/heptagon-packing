@@ -4,7 +4,7 @@
 <home>/site-packages/modal\_utils\async_utils.py:43: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
   asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 ✓ Initialized. View run at 
-https://modal.com/apps/leemarshall1113/main/ap-ItnIMUU6XKOanUY7FhhyaW
+https://modal.com/apps/<account>/<env>/<app-id>
 ✓ Created objects.
 ├── 🔨 Created mount 
 │   <repo>/src/modal
@@ -381,4 +381,4 @@ WARNING: Logs may not be continuous
 38 TIMEOUT {"processed": 8049000, "stuck": 0, "open": 19980, "secs": 13503.508756160736}
 Stopping app - local entrypoint completed.
 ✓ App completed. View run at 
-https://modal.com/apps/leemarshall1113/main/ap-ItnIMUU6XKOanUY7FhhyaW
+https://modal.com/apps/<account>/<env>/<app-id>
