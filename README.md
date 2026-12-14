@@ -8,7 +8,7 @@
 
 delta_DL = (2/97)(-111 + 492u - 356u^2), where u = cos(pi/7), so delta_DL = 0.892690686126508...
 
-This is the density of the Kuperberg double-lattice packing of the regular heptagon. The packing was constructed by G. Kuperberg and W. Kuperberg (*Double-lattice packings of convex bodies in the plane*, Discrete Comput. Geom. 5 (1990) 389-397) and is conjectured to be optimal among all packings (see Kallus and Kusner). Its local optimality (among nearby packings) was proved by Kallus and Kusner ([arXiv:1509.02241](https://arxiv.org/abs/1509.02241)). The method here follows Hales and Kusner's proof of the analogous statement for the regular pentagon ([arXiv:1602.07220](https://arxiv.org/abs/1602.07220)). Related background: [arXiv:1305.0289](https://arxiv.org/abs/1305.0289) and [arXiv:2207.08959](https://arxiv.org/abs/2207.08959). The papers are not copied here; please read them at the links.
+This is the density of the Kuperberg double-lattice packing of the regular heptagon. The packing was constructed by G. Kuperberg and W. Kuperberg (*Double-lattice packings of convex bodies in the plane*, Discrete Comput. Geom. 5 (1990) 389-397) and is conjectured to be optimal among all packings (see Kallus and Kusner). The upper bound proved here is self-contained and uses no hypothesis of the Kallus-Kusner local theorem; from Kuperberg-Kuperberg it uses only the existence of a packing of density delta_DL and the reference triangle coordinates. Its local optimality (among nearby packings) was proved by Kallus and Kusner ([arXiv:1509.02241](https://arxiv.org/abs/1509.02241)). The method here follows Hales and Kusner's proof of the analogous statement for the regular pentagon ([arXiv:1602.07220](https://arxiv.org/abs/1602.07220)). Related background: [arXiv:1305.0289](https://arxiv.org/abs/1305.0289) and [arXiv:2207.08959](https://arxiv.org/abs/2207.08959). The papers are not copied here; please read them at the links.
 
 ## Proof outline
 
@@ -36,7 +36,7 @@ Numbers are taken from the logs in `runs/` and from the two audit reports and NO
 
 **Caveats.**
 - The branch-and-bound writes progress logs, **not** a per-box certificate, so "replay" means rerunning the program, not checking a stored proof object.
-- Six slices that resumed from checkpoints (main 2, 39f, 39g; obtuse 7, 26, 44) were replayed from scratch (slice 38 remains a verified resume chain, not a from-scratch run), with checkpointing off and the same `bnb2.py` (`runs/sweep_main_rp1/`, `runs/sweep_obt_rp1/`). All are `done: true, stuck: 0`: main k2 499,793 boxes, 39f 2,367,945, 39g 8,430,765; obtuse k7 1,267,429, k26 505,137, k44 855,327. Every slice of both sweeps is therefore backed by a from-scratch run or a checked resume chain (slice 38: two dump resumes plus six shards, multiset-checked).
+- Seven slices that resumed from checkpoints (main 2, 5, 39f, 39g; obtuse 7, 26, 44) were replayed from scratch (slice 38 remains a verified resume chain, not a from-scratch run), with checkpointing off and the same `bnb2.py` (`runs/sweep_main_rp1/`, `runs/sweep_obt_rp1/`). All are `done: true, stuck: 0`: main k2 499,793 boxes, 39f 2,367,945, 39g 8,430,765; obtuse k7 1,267,429, k26 505,137, k44 855,327. Every slice of both sweeps is therefore backed by a from-scratch run or a checked resume chain (slice 38: two dump resumes plus six shards, multiset-checked).
 - `PROOFS-DRAFT.md` is a draft with internal markers; L1, L2, L3, L5 and the tube lemma are checked by audit only, not by a machine.
 - Nothing is formalised in Lean or another proof assistant.
 
@@ -49,7 +49,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HEPT_DUAL2=1 \
   HEPT_MU='[-1.1684855e-12, -1.1684853e-12]' \
   HEPT_OBT4=runs/D5_nodes.npy,runs/D5_bins.json
 python src/bnb2.py runs/f_w030.npy 3 2 1.5326754446782214 40000 \
-  '{"lo": [2.548, 0, 0.8, 0.26, -1e-12, -1e-12], "hi": [4.0, 2.0, 3.5, 0.28, 0.8975979010256552, 0.8975979010256552]}'
+  '{"lo": [2.548, 0, 0.8, 0.26, -1e-12, -1e-12], "hi": [4.0, 2.0, 3.5, 0.28, 0.8975979010266552, 0.8975979010266552]}'
 ```
 
 This is taken from the header of `runs/replay_a1/obt_k13.log`. The last line of the output should show `"done": true, "stuck": 0, "open": 0` and `"processed": 1066185`. For a main-mode slice, set `HEPT_CHARTS=runs/charts_w030c.json` instead of `HEPT_OBT4` and take the region from the header of the matching `runs/sweep_main_a1/k*.log`. `python src/local_replay.py obt 13` (or `main 5`, ...) builds the same command and writes into `runs/replay_a1/`. Compare the file hashes in your log header with the provenance blocks of the original logs.

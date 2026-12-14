@@ -1,0 +1,33 @@
+# CHANGES in v1.1 (erratum draft, staged locally, not released)
+
+Sources: second hostile referee report (Fable, 2026-12-13, against HEAD 31db7e9) and the first referee report (2026-12-08, five weak points).
+
+## Unchanged
+
+The theorem, the constant delta_DL = 0.892690686126508..., and all box counts (main 91,520,252; obtuse 34,047,698; total 125,567,950) are unchanged. No mathematics, constant or count was edited. All edits below are text corrections to match the logs.
+
+## Documentation fixes in this release
+
+| # | File (v1.0 line) | Fix | Referee item |
+|---|---|---|---|
+| 1 | README.md:52 | Replay region t1,t2 upper bound 0.8975979010256552 -> 0.8975979010266552 (fl(2pi/7)+1e-12), as in the argv line of `runs/replay_a1/obt_k13.log`. With the old value a reader does not replay the logged run (the referee's replay of the old region used 1,070,345 boxes, not 1,066,185; verdict still done, stuck 0, open 0). | Fable issue 5 |
+| 2 | README.md:39 | "Six slices that resumed" -> "Seven" (main 2, 5, 39f, 39g; obtuse 7, 26, 44). The seven logs containing a resume are runs/sweep_main_a1/{k2,k5,k39f,k39g}.log and runs/sweep_obt_a1/{k7,k26,k44}.log. | Fable issue 6 |
+| 3 | PROOFS-DRAFT.md:173-176 | Sweep regions updated to the logged ones: d lower end 1.8019377358048 (not ...8383); t_0 contiguous from -1e-12 to 0.8975979010266552 over 54 main jobs / 45 obtuse slices; t_1, t_2 in [-1e-12, 0.8975979010266552]. | Fable issue 6 |
+| 4 | PROOFS-DRAFT.md:366-369 (Lemma 2.1(c)) | Disc lies in W_{L+12.5} (q is only known to lie in W_{L+8}), still inside W_{L+20}; was W_{L+4+4.5}. | Fable issue 6 |
+| 5 | PROOFS-DRAFT.md (Lemma 1.1, before the canonical-form list, ~line 200) | One sentence on ties: several canonical forms may exist; the sweep covers all and boxes are pruned only when certainly excluded, so ties are harmless. | Fable issue 6 / question 1 |
+| 6 | README.md:11 | One sentence: the upper bound is self-contained, uses no hypothesis of the Kallus-Kusner local theorem; from Kuperberg-Kuperberg it uses only the existence of a packing of density delta_DL and the reference triangle coordinates. | Fable issue 8 |
+
+## Infrastructure fixes inherited from branch infra-gaps (commits 857703a, 552240a)
+
+These address first-referee weak points 2-4. Note that they change the sha256 of `rig.py`, `bnb2.py` and `chart_excl.py`: the published a1 logs certify the v1.0 files, not these.
+
+- #2 Tube provenance: `local_tube_arb.py` writes a PROVENANCE block (sha256 of code and data inputs, argv, versions, timestamps) and a .provenance.json sidecar. New `src/tube_check_indep_arb.py` recomputes (A)-(E), (G), (W), (Ov) in arb from the chart file and f coefficients without importing the producing code. Rerun output is byte-identical to `charts_w030c.json` (sha 3237cf54...); independent recheck certifies all conditions at delta 5e-10, E ratio 0.999999999567; with delta 0, E fails on 39 charts (the margin depends on the Lemma 6.0 inflation).
+- #3 Interval invariants: `INVARIANTS.md` plus runtime checks (InvariantError, not assert) in `rig.py`, `bnb2.py`, `chart_excl.py`.
+- #4 Stuck boxes: `bnb2.py` persists stuck boxes in a checkpoint sidecar, reports the cumulative stuck count across resumes, adds HEPT_ABORT_ON_STUCK, and refuses a resume with no sidecar. `src/test_stuck_resume.py` passes (log in runs/). An obt k13 replay with the checks gives processed 1,066,185, stuck 0, counters identical to a1.
+
+## Explicitly NOT fixed
+
+- First-referee #1 (per-box certificates) is only partial: one obtuse slice has a certificate accepted by an independent checker (private repo collatz-loop, commit 9363a10). The full sweeps have none.
+- First-referee #5 is open (stale text, uncertified dl_ref enclosure). Only the text items above were corrected; no certification of the dl_ref enclosure is added here.
+- There are no per-box certificates for (M) and (O): 125,567,950 boxes were discarded by one interval engine (`rig.py` + `bnb2.py`), and every replay, including the referee's, reruns the same code.
+- Other LOW items from the Fable report are not addressed in text or code: libm `pow` and the IEEE round-to-nearest assumption in the `rig.py` docstring (issue 3, partly covered by INVARIANTS.md), the unchecked q <= 1/2 condition in the tube scripts (issue 7; the referee measured max q = 0.0320472), and the d/rho margin remark.

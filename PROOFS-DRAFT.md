@@ -170,10 +170,10 @@ with longest edge >= RTH.
 
 *Canonical coordinates.* c_0 = 0, c_1 = (d, 0), c_2 = (x, y), plus (t_0, t_1, t_2). The sweep
 regions are:
-- main: d in [1.8019377358048383, 4], x in [0, 2], y in [1.2, 3.5], t_0 in [0, 0.897598] (union
-  of 45 slices), t_1, t_2 in [0, 0.8975979010256552];
-- obtuse: d in [2.548, 4], x in [0, 2], y in [0.8, 3.5], t_0 in [0, 0.8975979010256552],
-  t_1, t_2 the same.
+- main: d in [1.8019377358048, 4], x in [0, 2], y in [1.2, 3.5], t_0 contiguous from -1e-12 to
+  0.8975979010266552 (= fl(2pi/7) + 1e-12; 54 jobs), t_1, t_2 in [-1e-12, 0.8975979010266552];
+- obtuse: d in [2.548, 4], x in [0, 2], y in [0.8, 3.5], t_0 from -1e-12 to 0.8975979010266552
+  (45 slices), t_1, t_2 in [-1e-12, 0.8975979010266552].
 
 A box is discarded only if one of the following holds:
 - it is certainly infeasible: an edge < 2u, c_0c_1 not longest, x > d/2, R > 2, overlap on the
@@ -203,7 +203,9 @@ The main-sweep pruning of obtuse boxes is harmless: (M) is only claimed for nono
 - cyclic relabelling;
 - reflection followed by ccw relabelling.
 
-So every admissible T is equivalent to one with:
+So every admissible T is equivalent to one with (ties, i.e. two longest edges or x = d/2, give
+several canonical forms; the sweep covers all of them and boxes are discarded only when certainly
+excluded, so ties are harmless):
 - c_0c_1 a longest edge, c_0 = 0, c_1 = (d, 0) and y > 0;
 - 0 <= x <= d/2 and t_q in [0, 2pi/7).
 
@@ -365,7 +367,7 @@ point of C_L.
 - (b) D ⊂ B(x, 4) ⊂ W_{L+8}, so D ∩ C = D ∩ C_L, which is empty.
 - (c) Suppose a point q of T lay on the boundary of conv(C_L). A supporting line through q gives
   an open half-plane with no point of C_L in it. That half-plane contains the disc
-  B(q + 2.5n, 2), where n is the outward normal, and this disc lies in W_{L+4+4.5} ⊂ W_{L+20}.
+  B(q + 2.5n, 2), where n is the outward normal. Since q is only known to lie in W_{L+8}, this disc lies in W_{L+12.5} ⊂ W_{L+20}.
   By L1'(b) the disc contains a point of C, and so of C_L: a contradiction.
 
   So T lies in the interior of conv(C_L), and each of its edges is shared by two triangles. QED
