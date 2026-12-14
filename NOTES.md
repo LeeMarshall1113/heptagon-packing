@@ -102,15 +102,15 @@ over it, so min b <= average area.
 ### LP test of pair-transfer certificates, nonobtuse triangles (src/lp_transfer.py) - IN PROGRESS
 
 - Run 1 (DR=3 Chebyshev in r, DF=2 Fourier in 7a, 7b, 100 antisymmetrised basis functions,
-  box 1.0, 40k sampled triangles + DL triangles, 19 cutting-plane rounds, 40 min, lease
-  heptagon-4383): the LP value stays at exactly acrit (it is pinned by the DL triangle), but
+  box 1.0, 40k sampled triangles + DL triangles, 19 cutting-plane rounds, 40 min, under a memory cap
+  on a shared machine): the LP value stays at exactly acrit (it is pinned by the DL triangle), but
   local search with f fixed keeps finding triangles with b far below acrit (from -0.18 up to
   +1.24). **Not converged and not informative yet**: the LP picks an extreme point of a
   degenerate optimal face, so f is huge wherever sampling is thin.
 - Fix written: phase 2 keeps t >= t* - ETA and minimises ||c||_1 (smallest transfer); box 0.3.
-  Run 2 (`lp_transfer.py 3 2 60 2500 nonobtuse 0.3 0.002`, lease heptagon-4388) was
+  Run 2 (`lp_transfer.py 3 2 60 2500 nonobtuse 0.3 0.002`, under a memory cap) was
   **killed at startup for Lee's reboot (2026-10-31 ~15:00 EDT)**, before any round finished.
-  Lease released. Nothing auto-relaunches.
+  Nothing auto-relaunches.
 
 ### Pilot interval B&B (src/iv_pilot.py) - written, NOT yet run
 
@@ -120,16 +120,16 @@ nextafter outward rounding (cost pilot, not a rigorous certificate). Plan: run T
 
 ## Re-arm after reboot
 
-1. Check GAMING flag and `broker.py status` (1 thread if GAMING; 2 after 18:00 EDT otherwise).
-2. Re-run LP run 2 under lease (about 45 min):
-   `PY=/c/Python314/python lease-run.sh --project heptagon --min-gb 1 --minutes 75 --eta-minutes 42 --match lp_transfer.py -- /c/Python314/python src/lp_transfer.py 3 2 60 2500 nonobtuse 0.3 0.002`
-3. Iv pilot: short runs (< 15 min each) or leased.
+1. Check whether the machine is in interactive use (1 thread if so; 2 otherwise).
+2. Re-run LP run 2 under a memory cap (about 45 min):
+   `python src/lp_transfer.py 3 2 60 2500 nonobtuse 0.3 0.002`
+3. Iv pilot: short runs (< 15 min each) or under a memory cap.
 
-## 2026-10-31 after the reboot (resumed about 15:00 EDT; no GAMING flag, up to 2 threads)
+## 2026-10-31 after the reboot (resumed about 15:00 EDT; machine not in interactive use, up to 2 threads)
 
 ### LP run 2: pair-transfer certificate for nonobtuse triangles CONVERGES (unverified, float)
 
-`lp_transfer.py 3 2 60 2500 nonobtuse 0.3 0.002`, lease heptagon-4390, 42 min, 11 rounds.
+`lp_transfer.py 3 2 60 2500 nonobtuse 0.3 0.002`, under a memory cap, 42 min, 11 rounds.
 Phase 1 LP value stays at exactly acrit through every round, so the cuts never found a
 triangle that forces t below acrit. Local search with f fixed (min b / acrit):
 0.9783, 0.9945, 0.9968, 0.9985, 0.99868, 0.99850, 0.99870, 0.99870, 0.99871, 0.99868, 0.99869.
@@ -303,7 +303,7 @@ GitHub repos, code, issues and PRs: only the V3R1T4S bank entry (no new commits 
   w = min(1, d_DL^2 / 0.05^2). The sample margin settles at s = **1.58e-3**, but without
   regularisation the cutting plane does not converge in 20 rounds (local search finds
   0.983 acrit). Rerunning with an L1 penalty, 200 rounds, 95 min (`runs/lp4b.log`).
-- **Robust LP converged** (`runs/lp4b.log`, L1 penalty 1e-3, 25 rounds, 93 min, leased).
+- **Robust LP converged** (`runs/lp4b.log`, L1 penalty 1e-3, 25 rounds, 93 min, under a memory cap).
   The LP value stays at acrit, and local search has found nothing below acrit since round 7.
   Sample margin s = 5.8e-4: b >= acrit + 5.8e-4 * min(1, d_DL^2 / 0.05^2) on all cuts.
   |c|_1 = 0.032. Jets p = (-0.3854, -0.1943, 0.1039, -0.1420),
@@ -353,7 +353,7 @@ obtuse triangles, and chains of them.
 - **Full sweep** over all canonical nonobtuse triangles:
   - domain: d in [2u, 4], x in [0, 2], y in [1.2, 3.5], all orientations; y >= 1.2 and
     the other bounds are derived in the notes above;
-  - 45 theta0 slices, 5 threads, lease heptagon-4432;
+  - 45 theta0 slices, 5 threads, under a memory cap;
   - 133.9M boxes, 47,271 thread-s, **2,832 boxes/s/thread**, nothing stuck.
   - 43 of 45 slices done. That includes the DL slice [0.78, 0.80], run with target
     acrit - 1e-6.
@@ -380,10 +380,10 @@ yet tested.
   Testing outward normals of both polygons is complete for SAT (a separating line can be
   taken through an edge of one polygon), so the pruning was sound throughout.
 - Obtuse chain T -> T0 (obtuse) -> T2: min average b = 1.3897 acrit (5 feasible starts).
-- Resuming slice 12 from its dump with dual bounds: lease, 2 h cap.
+- Resuming slice 12 from its dump with dual bounds: under a memory cap, 2 h cap.
 - Zenodo has blocked this network for "unusual traffic" (coordinator, 2026-11-01): no
   Zenodo API calls for the rest of 2026-11-01.
-- Slice 12 resume with dual bounds (2 h, lease heptagon-4434): 12.6M more boxes, open count
+- Slice 12 resume with dual bounds (2 h, under a memory cap): 12.6M more boxes, open count
   **grew** to 30.4k. Float local minima started from the open boxes (`src/localmin_open.py`)
   give b - acrit = 6.5e-4, 7.0e-4, 8.1e-4, ... at theta0 ~ 0.17-0.25, double/triple contact.
   (A 4.1e-4 one is the mirror DL with x > d/2, outside the canonical domain.)
@@ -404,7 +404,7 @@ yet tested.
 - DR3 DF3 (196 coefficients): converged, but margin s = 5.9e-4. No better than DR3 DF2.
 - DR4 DF3 (245 coefficients): s = **2.46e-3** (4x better), but not converged in 2 h (local
   search 0.9976 acrit at round 15).
-- Running DR4 DF3 and DR5 DF2 to convergence (6 h cap, lease).
+- Running DR4 DF3 and DR5 DF2 to convergence (6 h cap, under a memory cap).
 
 ### Fixes 2 and 3: rigorous bounds (`src/rig.py`, `src/bnb2.py`)
 - No C compiler on Windows. Ubuntu WSL has gcc but no flint/arb/mpfr dev headers, and
@@ -423,7 +423,7 @@ yet tested.
   2,800 boxes/s but needs about 10x more boxes for the same open front, so the net is about
   4x faster, and now rigorous.
   Replacing nextafter by the multiplicative widening gave 4.4x by itself.
-- Hard-slice pilot (theta0 0.24-0.26) with bnb2 and the lp4b f: running (lease, 1.5 h cap).
+- Hard-slice pilot (theta0 0.24-0.26) with bnb2 and the lp4b f: running (under a memory cap, 1.5 h cap).
 - **Hard-slice pilot with bnb2** (theta0 0.24-0.26, lp4b f): 8.0M boxes in 90 min,
   1,480 boxes/s, nothing stuck. Not finished, but the open front stays at 10-15k and shrinks,
   where the old method's front grew to 30k after 55M boxes.
@@ -455,8 +455,8 @@ yet tested.
   its image lies in a certified chart region. Tested: a 1e-6 box at the DL is inside, a
   1e-5 box is not.
 - Running: the DL slice [0.78, 0.80] with chart exclusion at target exactly acrit, and slice
-  [0.40, 0.42], both with f_w030 (lease, 1.5 h).
-- **Rigorous sweep with f_w030** (`runs/sweepR/`, lease heptagon-4441, 5 threads):
+  [0.40, 0.42], both with f_w030 (under a memory cap, 1.5 h).
+- **Rigorous sweep with f_w030** (`runs/sweepR/`, under a memory cap, 5 threads):
   **43 of the 44 non-DL slices DONE**, 56.8M boxes, 65,803 thread-s (~18.3 thread-hours),
   864 boxes/s/thread, nothing stuck. Slice 38 [0.76, 0.78], next to the DL slice, was still
   running at 5,200 s (cap 10,800 s).
@@ -471,7 +471,7 @@ yet tested.
   whole box. Then h < 0 puts the vertex strictly inside the owner, which is an overlap.
   So both inequalities of a segment contact are usable. On 1,121 near-DL boxes that survive
   the second-order bound: v1 decides 283, v2 590, either 709.
-  Resuming the DL slice with v2 (lease, 4 h cap).
+  Resuming the DL slice with v2 (under a memory cap, 4 h cap).
 - DL slice resume with dual v2 (4 h): 9.1M more boxes, 461k excluded by charts, still 21k
   open. The open near-DL boxes lie along the flex at |s| up to 0.021, i.e. **outside the
   ±0.012 tube**, where beta - acrit is only ~1e-5.
@@ -608,7 +608,7 @@ Constants: A = (7/2) sin(2pi/7) (heptagon area, circumradius 1); acrit = A/(2 de
 
 ## 2026-11-03: obtuse sweep with D3
 
-- First D3 run (detached, lease 4450): **invalid environment**. A WMI-detached job does not
+- First D3 run (detached, under a memory cap): **invalid environment**. A WMI-detached job does not
   reliably see the user site-packages. 18 workers failed with "no numpy". The rest
   misbehaved: pruning counters froze after ~200 s and boxes split until minw, giving
   millions of "stuck" boxes. Discarded (`runs/sweepO_broken/`).
@@ -617,7 +617,7 @@ Constants: A = (7/2) sin(2pi/7) (heptagon area, circumradius 1); acrit = A/(2 de
   0 stuck. So the stuck boxes were an environment artefact, not a gap in D3.
 - Launcher fixed (`runs/sweepO4.sh`): PYTHONPATH pinned to the user site, numpy version and
   path logged by each worker, no --detach. Relaunched the 43 remaining slices on 7 threads,
-  lease heptagon-4463, ETA 120 min.
+  under a memory cap, ETA 120 min.
 
 ## 2026-11-03/04: table gap found; D4
 
@@ -844,7 +844,7 @@ sweep certifies whatever table it is given, but recorded here)
   plus charts_w030c 3237cf54... (main) or D5 87d669a7... (obtuse), and numpy 2.5.4.
 - Container restarts resumed from Volume checkpoints: main k2, k5, k39f, k39g; obtuse k7, k26,
   k44. Checkpoints are kept on the Volume (used_*.npy, *.final.npy).
-- **Local spot replays** (Windows, numpy 2.5.4, lease, 2 threads):
+- **Local spot replays** (Windows, numpy 2.5.4, under a memory cap, 2 threads):
   - obtuse k13 1,066,185 and k30 452,191 are identical to Modal;
   - main k5 and 39c are DONE with 0 stuck. Modal main k5 was resumed from a checkpoint, so only
     the verdict is comparable.

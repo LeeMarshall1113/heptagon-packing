@@ -42,3 +42,12 @@ Scripts and logs added on this branch had machine-specific absolute paths. They 
 - Each touched log starts with the line `# paths normalised in v1.1: see CHANGES-v1.1.md`; the provenance JSON has the top-level key `path_normalisation`.
 - Shell scripts (`runs/replay_infra.sh`, `runs/tube_indep.sh`, `runs/tube_prov.sh`) now start with `cd "$(dirname "$0")/.."` and call `python` from PATH. PYTHONPATH exports and the machine-local scheduling and flag-check lines were removed.
 - Hashes: the sha256 values in these files are of file contents (src, runs inputs and outputs), none of which changed, so none was recomputed. Recomputed hashes: none. In the log lines `sha256 <path> <hash>` and in the provenance sha256 map only the path string changed, not the hash.
+
+### Second pass: files already in the v1.0 tree
+
+The same substitutions were applied to the v1.0 scripts and logs, with two additions: the repository root of the original working copy (its old folder name, `heptagon-packing`, under another parent) also becomes `<repo>/`, and the per-user Python site-packages path under the roaming profile becomes `<home>/site-packages/`.
+
+- Logs `runs/replay_a1/{main_k39c,main_k5,obt_k13,obt_k30}.log`, `runs/sweep_{main_a1,main_a1r,main_a1s,obt_a1}_driver.log`, `runs/replay_a1.log`, `runs/dl_exact_cert.log`, `runs/tube_w030_fix.log`: paths normalised, first line `# paths normalised in v1.1: see CHANGES-v1.1.md`. In the last three, the scheduler lines (`<name>: request`, `GRANTED`, `<name>: released`, `hard commit cap`) were deleted; nothing else in them changed.
+- Scripts `runs/replay_a1.sh` and `runs/k38_shards.sh`: now start with `cd "$(dirname "$0")/.."`, call `python` from PATH, PYTHONPATH removed.
+- `NOTES.md`, `AUDIT-2026-11-04.md`, `AUDIT2-2026-11-05.md`: job-scheduler and interactive-use-flag wording replaced by neutral prose ("under a memory cap", "machine not in interactive use"); executable paths replaced by `python`. No numbers or results changed.
+- Hashes recomputed: none. The sha256 values in the logs cover `src/rig.py`, `src/bnb2.py`, `src/chart_excl.py` and input data, which are unchanged; only the path text beside them changed. No stored hash covers any file edited in this pass.

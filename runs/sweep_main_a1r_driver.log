@@ -1,12 +1,13 @@
-C:\Users\hackathon\AppData\Roaming\Python\Python314\site-packages\modal\_utils\async_utils.py:43: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+# paths normalised in v1.1: see CHANGES-v1.1.md
+<home>/site-packages/modal\_utils\async_utils.py:43: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
   asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-C:\Users\hackathon\AppData\Roaming\Python\Python314\site-packages\modal\_utils\async_utils.py:43: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+<home>/site-packages/modal\_utils\async_utils.py:43: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
   asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 ✓ Initialized. View run at 
 https://modal.com/apps/leemarshall1113/main/ap-ItnIMUU6XKOanUY7FhhyaW
 ✓ Created objects.
 ├── 🔨 Created mount 
-│   C:\Users\hackathon\Documents\GitHub\erdos-triage\heptagon-packing\src\modal
+│   <repo>/src/modal
 │   _sweep.py
 ├── 🔨 Created mount runs\D5_bins.json
 ├── 🔨 Created mount runs\D5_nodes.npy
