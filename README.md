@@ -81,3 +81,8 @@ Lee Marshall, 2026, this repository (see `CITATION.cff`), with the DOI of the re
 
 This repository is the standalone home of the folder `results/heptagon-packing` of
 https://github.com/LeeMarshall1113/ai-math-results (split with history from commit cabb9bf). The folder there is kept so that existing links and citations stay valid.
+
+---
+
+> *"In your patience you shall possess your souls."*
+> — Luke 21:19 (Douay-Rheims)
