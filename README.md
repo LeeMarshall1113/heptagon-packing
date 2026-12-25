@@ -2,6 +2,8 @@
 
 **Status: Computer-assisted proof, AI-generated, not peer reviewed, not formally verified.** The geometric lemmas (L1, L2, L3, L5 below) are written up as a working draft (`PROOFS-DRAFT.md`, not paper prose) that has been attacked by two hostile AI audits but not read by a human referee. The interval computation (L4) is a rerunnable program, not a stored per-box certificate. Six sweep slices that had resumed from checkpoints were replayed from scratch (run `rp1`): all finished with 0 stuck.
 
+**Update (December 2026):** a later preprint extends this conditionally to every regular odd polygon with n >= 7 sides: [All odd regular polygons, DOI 10.5281/zenodo.25554414](https://doi.org/10.5281/zenodo.25554414). See that record for its status and hypotheses.
+
 ## Statement and sources
 
 **Theorem (claimed).** Every packing of congruent regular heptagons in the plane has density at most
