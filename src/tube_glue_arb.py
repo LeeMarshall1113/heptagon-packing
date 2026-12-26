@@ -28,18 +28,15 @@ def Jm(r):
         for j in range(6): M[i, j] = ball(r['Jlo'][i][j], r['Jhi'][i][j])
     return M
 
-def infnorm_vec(vs): return max(abs(x) for x in vs)
+# v1.2: maxima of EXACT upper endpoints (zero-radius arbs), not a ball chosen by comparison
+def infnorm_vec(vs): return max(abs(x).upper() for x in vs)
 def infnorm_mat(M):
-    best = arb(0)
-    for i in range(6):
-        srow = sum((abs(M[i, j]) for j in range(6)), arb(0))
-        best = srow if srow > best or best == 0 else best
-    return max((sum((abs(M[i, j]) for j in range(6)), arb(0)) for i in range(6)), key=lambda x: float(x.upper()))
+    return max(sum((abs(M[i, j]) for j in range(6)), arb(0)).upper() for i in range(6))
 
 def sval(r, J):
     return sum((J[5, j]*arb(r['zc'][j]) for j in range(6)), arb(0))
 
-worst_G = 0.0; worst_Ov = None; nfail = 0; npairs = 0
+worst_G = 0.0; worst_Ov = None; nfail = 0; npairs = 0; minslack_G = None  # v1.2 report only
 for walk in (plus, minus):
     prev = cen
     for nxt in walk:
@@ -51,6 +48,7 @@ for walk in (plus, minus):
         lhs = infnorm_vec(Jdz) + infnorm_mat(K)*rad_n
         okG = bool(lhs < arb(prev['rho']))
         worst_G = max(worst_G, float(lhs.upper())/prev['rho'])
+        sl = (arb(prev['rho']) - lhs).lower(); minslack_G = sl if minslack_G is None or sl < minslack_G else minslack_G
         # (Ov): intervals [s - eta, s + eta]
         sp_, sn_ = sval(prev, Jc), sval(nxt, Jn)
         lo_hi = (sp_ + prev['eta']) if nxt['s_c'] > prev['s_c'] else (sn_ + nxt['eta'])
@@ -65,5 +63,6 @@ for walk in (plus, minus):
         prev = nxt
 # (Ov) also the central window contains 0 and the walks' coverage endpoints
 print(f'pairs {npairs}  failures {nfail}  worst (G) lhs/rho = {worst_G:.4f}  worst (Ov) gap upper = {worst_Ov:.3e} (must be < 0)')
+print(f'v1.2 min (G) slack rho_c - lhs (lower endpoint) = {float(minslack_G):.6e}')
 print('covered s-interval approx', min(r['s_c'] - r['eta'] for r in ok), max(r['s_c'] + r['eta'] for r in ok))
 print('CERTIFIED (G) and (Ov)' if nfail == 0 else 'NOT CERTIFIED')

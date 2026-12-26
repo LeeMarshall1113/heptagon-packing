@@ -1,0 +1,9 @@
+# paths normalised in v1.2: see CHANGES-v1.2.md
+### C2a_recheck_off992: C:/Python314/python <repo>/src/tube_recheck_arb.py <tmp>/hept_v12_ctl/C2a_off992.json
+FAIL E' s_c -0.001993461610291169
+charts 1530  pairs 1529  failures 1
+worst E' ratio (reach / ((1-q+) rho (1+5e-10))) = 1.000000000517
+worst G ratio = 0.8744   worst Ov gap = -6.388e-05   worst W ratio |v.(z_c'-z_c)|/eta_c = 0.9000
+v1.2 min slacks: E' -3.014084e-14  K' 2.999674e-14  G 7.534737e-06  max d 3.264e-18
+NOT CERTIFIED
+exit 1 secs 1

@@ -1,0 +1,26 @@
+# paths normalised in v1.2: see CHANGES-v1.2.md
+### C3b_indep_rho0half: C:/Python314/python <repo>/src/tube_check_indep_arb.py <tmp>/hept_v12_ctl/C3b_rho0half.json runs/f_w030.npy --delta 5e-10 --limit 3
+PROVENANCE {"argv": ["<tmp>/hept_v12_ctl/C3b_rho0half.json", "runs/f_w030.npy", "--delta", "5e-10", "--limit", "3"], "cwd": "<repo>", "flint": "0.9.0", "flint_file": "<home>/site-packages/flint/__init__.py", "numpy": "2.5.4", "platform": "Windows-11-10.0.26300-SP0", "prec": 160, "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]", "script": "tube_check_indep_arb.py", "sha256": {"<tmp>/hept_v12_ctl/C3b_rho0half.json": "033a3ef7916f95ad14e06fb6c4f98cca45e8c624084e7664685574ae951bc6dc", "<repo>/src/tube_check_indep_arb.py": "7a190249be1922eed2e1596f8121210f01fde889120a555f31f52501cff395a0", "runs/dl_ref.json": "79d8402d24fa812c0b369fc733a882ac74e8ac5c49e21befc81cd8b06a7c2fc0", "runs/f_w030.npy": "ced5a7aa9466085f72fb20ffe698897925a71f1d6666e5c24b77d383ff2da1df"}, "utc_start": "2026-12-26T00:54:28+00:00"}
+dl_ref: exact KK point inside the chart_excl reference intervals; max |float - exact| = 9.126e-17 (widening 1e-15)
+self-test: folded f == four-term f at 5 random points
+exactify (independent): grad b_0(0).n = [-3.4422016e-11 +/- 7.72e-20], d/dmu = [-29.458662 +/- 3.41e-7], mu* = [-1.168485374e-12 +/- 1.94e-22] inside HEPT_MU [-1.1684855e-12, -1.1684853e-12]
+g(0) = ['[+/- 3.24e-47]', '[+/- 5.93e-48]', '[+/- 5.16e-47]', '[+/- 3.20e-47]', '[+/- 5.29e-47]']
+v'.n = [2.000000000 +/- 2e-14]
+FAIL chart 0 (s +0.000000): condition (E)
+  chart 1/3 s +0.000000 hp -0.1714 q 0.014210 w 4.021e-02 B2 0.1948 E 1.971167361937 [0s]
+  chart 3/3 s +0.000105 hp -0.1711 q 0.028410 w 3.039e-02 B2 0.1446 E 0.999999999505 [1s]
+FAIL pair 0->1: G False W True Ov True
+
+charts 3  pairs 2  cube radius r = rho (1 + 5e-10) rounded up, 64 exact cells
+  (A) max half-plane value  (< 0): -0.171097301418   at chart 1 (s +0.000052)
+  (B) max contraction q     (< 1): 0.0284155265997   at chart 1 (s +0.000052)
+  (C) min w_1..w_5          (> 0): 0.0303718821378   at chart 1 (s +0.000052)
+  (D) min beta2             (> 0): 0.144632998395   at chart 2 (s +0.000105)
+  (E) max (eta+off)/((1-q) r)  (< 1): 1.97116736194   at chart 0 (s +0.000000)
+  (E) min (1-q) r - eta - off (> 0): -2.87210243168e-05   at chart 0 (s +0.000000)
+  (G) worst ratio 1.748842   (W) worst |v.(z_c'-z_c)|/eta_c 0.900000   (Ov) worst gap -6.4125e-05
+  v1.2 (G) min slack rho_c - lhs (lower endpoint) -2.246526e-05
+  vs producer export: max (q_indep - q_prod) 6.139e-12, max |off_indep - off_prod| 1.390e-22, max |hp - hp_prod| 2.922e-04, min w_indep - w_prod 1.205e-02, min B2_indep - B2_prod 5.326e-02
+s-coverage: [+0.000000, +0.000105] +- eta;  secs 1
+NOT CERTIFIED: 2 failures
+exit 1 secs 5

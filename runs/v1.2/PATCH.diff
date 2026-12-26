@@ -1,0 +1,199 @@
+--- a/src/tube_glue_arb.py
++++ b/src/tube_glue_arb.py
+@@ -28,18 +28,15 @@
+         for j in range(6): M[i, j] = ball(r['Jlo'][i][j], r['Jhi'][i][j])
+     return M
+ 
+-def infnorm_vec(vs): return max(abs(x) for x in vs)
++# v1.2: maxima of EXACT upper endpoints (zero-radius arbs), not a ball chosen by comparison
++def infnorm_vec(vs): return max(abs(x).upper() for x in vs)
+ def infnorm_mat(M):
+-    best = arb(0)
+-    for i in range(6):
+-        srow = sum((abs(M[i, j]) for j in range(6)), arb(0))
+-        best = srow if srow > best or best == 0 else best
+-    return max((sum((abs(M[i, j]) for j in range(6)), arb(0)) for i in range(6)), key=lambda x: float(x.upper()))
++    return max(sum((abs(M[i, j]) for j in range(6)), arb(0)).upper() for i in range(6))
+ 
+ def sval(r, J):
+     return sum((J[5, j]*arb(r['zc'][j]) for j in range(6)), arb(0))
+ 
+-worst_G = 0.0; worst_Ov = None; nfail = 0; npairs = 0
++worst_G = 0.0; worst_Ov = None; nfail = 0; npairs = 0; minslack_G = None  # v1.2 report only
+ for walk in (plus, minus):
+     prev = cen
+     for nxt in walk:
+@@ -51,6 +48,7 @@
+         lhs = infnorm_vec(Jdz) + infnorm_mat(K)*rad_n
+         okG = bool(lhs < arb(prev['rho']))
+         worst_G = max(worst_G, float(lhs.upper())/prev['rho'])
++        sl = (arb(prev['rho']) - lhs).lower(); minslack_G = sl if minslack_G is None or sl < minslack_G else minslack_G
+         # (Ov): intervals [s - eta, s + eta]
+         sp_, sn_ = sval(prev, Jc), sval(nxt, Jn)
+         lo_hi = (sp_ + prev['eta']) if nxt['s_c'] > prev['s_c'] else (sn_ + nxt['eta'])
+@@ -65,5 +63,6 @@
+         prev = nxt
+ # (Ov) also the central window contains 0 and the walks' coverage endpoints
+ print(f'pairs {npairs}  failures {nfail}  worst (G) lhs/rho = {worst_G:.4f}  worst (Ov) gap upper = {worst_Ov:.3e} (must be < 0)')
++print(f'v1.2 min (G) slack rho_c - lhs (lower endpoint) = {float(minslack_G):.6e}')
+ print('covered s-interval approx', min(r['s_c'] - r['eta'] for r in ok), max(r['s_c'] + r['eta'] for r in ok))
+ print('CERTIFIED (G) and (Ov)' if nfail == 0 else 'NOT CERTIFIED')
+--- a/src/tube_recheck_arb.py
++++ b/src/tube_recheck_arb.py
+@@ -10,6 +10,8 @@
+  (E') for every z the B&B excludes with the exported J' (|J'(z - z_c)| <= rho, g <= eta,
+       |v'.(z - z_c)| <= eta): with D = max entry |J - J'| <= 2 ulp(|J'|) and
+       d = 6 D ||J'^{-1}|| rho (a bound on |(J - J')(z - z_c)|), require
++      [v1.2: J' := J* = Jlo exactly and D := max (up2(Jhi) - dn2(Jlo)) (exact upper endpoint),
++       not 2 ulp; all maxima are taken over exact upper endpoints]
+         rho + d <= rho (1 + 5e-10)           (z lies in K'), and
+         eta + max(off+, d) <= (1 - q+) rho (1 + 5e-10)   (Banach targets within reach in K').
+  (G)  gluing with widened J (as in tube_glue_arb.py).
+@@ -33,22 +35,25 @@
+ INFL = arb(1) + arb(5)/10**10
+ 
+ def Jball(r):
+-    M = arb_mat(6, 6); Dmax = 0.0
++    M = arb_mat(6, 6); Dmax = arb(0)
+     for i in range(6):
+         for j in range(6):
+             lo, hi = dn2(r['Jlo'][i][j]), up2(r['Jhi'][i][j])
+             M[i, j] = (arb(lo) + arb(hi))/2 + arb(0, (hi - lo)/2*(1 + 1e-12) + 1e-320)
+-            Dmax = max(Dmax, 2*max(ulp(r['Jlo'][i][j]), ulp(r['Jhi'][i][j])))
++            # v1.2: chart matrix J* := Jlo exactly; every J in the producer's ball lies in [lo, hi] and so
++            # does J*, hence |J - J*| <= hi - lo (exact upper endpoint), with no 2-ulp rule.
++            Dmax = max(Dmax, (arb(hi) - arb(lo)).upper())
+     return M, Dmax
+-def Jmid(r):
++def Jmid(r):  # v1.2: J* := Jlo exactly (the name is kept for a minimal diff)
+     M = arb_mat(6, 6)
+     for i in range(6):
+-        for j in range(6): M[i, j] = (arb(r['Jlo'][i][j]) + arb(r['Jhi'][i][j]))/2
++        for j in range(6): M[i, j] = arb(r['Jlo'][i][j])
+     return M
+-def rowmax(M):
+-    return max((sum((abs(M[i, j]) for j in range(6)), arb(0)) for i in range(6)), key=lambda x: float(x.upper()))
++def rowmax(M):  # v1.2: maximum of exact upper endpoints
++    return max(sum((abs(M[i, j]) for j in range(6)), arb(0)).upper() for i in range(6))
+ 
+ fails = 0; worstE = 0.0; worstG = 0.0; worstOv = -INF; worstW = 0.0
++minE = None; minK = None; minG = None; maxd = 0.0   # v1.2 report only: absolute slacks
+ cache = {}
+ def prep(r):
+     k = id(r)
+@@ -60,11 +65,14 @@
+     q, off, rho, eta = up2(r['q']), up2(r['off']), arb(r['rho']), arb(r['eta'])
+     cond = [('A', up2(r['hp']) < 0), ('B', q < 1), ('C', dn2(r['w_min']) > 0), ('D', dn2(r['B2']) > 0)]
+     Jb, Dm, Jinv = prep(r)
+-    d = arb(6)*arb(Dm)*rowmax(Jinv)*rho
++    d = arb(6)*Dm*rowmax(Jinv)*rho
+     e1 = (rho + d) <= rho*INFL
+-    reach = eta + (arb(off) if off > float(d.upper()) else d)
++    reach = eta + max(arb(off), d.upper())   # v1.2: exact max of upper endpoints
+     e2 = reach <= (1 - arb(q))*rho*INFL
+     worstE = max(worstE, float((reach/((1 - arb(q))*rho*INFL)).upper()))
++    slE = ((1 - arb(q))*rho*INFL - reach).lower(); minE = slE if minE is None or slE < minE else minE   # report only
++    slK = (rho*INFL - rho - d).lower(); minK = slK if minK is None or slK < minK else minK
++    maxd = max(maxd, float(d.upper()))
+     cond += [("K'", bool(e1)), ("E'", bool(e2))]
+     for name, v in cond:
+         if not v:
+@@ -78,8 +86,9 @@
+         Jn_inv = Jn.inv()
+         dz = [arb(nxt['zc'][j]) - arb(prev['zc'][j]) for j in range(6)]
+         Jdz = [sum((Jc[i, j]*dz[j] for j in range(6)), arb(0)) for i in range(6)]
+-        lhs = max(abs(x) for x in Jdz) + rowmax(Jc*Jn_inv)*arb(2*up2(nxt['off']))
++        lhs = max(abs(x).upper() for x in Jdz) + rowmax(Jc*Jn_inv)*arb(2*up2(nxt['off']))   # v1.2: exact uppers
+         okG = bool(lhs < arb(prev['rho'])); worstG = max(worstG, float(lhs.upper())/prev['rho'])
++        slG = (arb(prev['rho']) - lhs).lower(); minG = slG if minG is None or slG < minG else minG
+         sp_, sn_ = sval(prev, Jc), sval(nxt, Jn)
+         if nxt['s_c'] > prev['s_c']: gap = (sn_ - arb(nxt['eta'])) - (sp_ + arb(prev['eta']))
+         else: gap = (sp_ - arb(prev['eta'])) - (sn_ + arb(nxt['eta']))
+@@ -93,5 +102,6 @@
+ print(f"charts {len(ok)}  pairs {npairs}  failures {fails}")
+ print(f"worst E' ratio (reach / ((1-q+) rho (1+5e-10))) = {worstE:.12f}")
+ print(f"worst G ratio = {worstG:.4f}   worst Ov gap = {worstOv:.3e}   worst W ratio |v.(z_c'-z_c)|/eta_c = {worstW:.4f}")
++print(f"v1.2 min slacks: E' {float(minE):.6e}  K' {float(minK):.6e}  G {float(minG):.6e}  max d {maxd:.3e}")
+ print('ALL CONDITIONS CERTIFIED (A)-(D), K\', E\', G, Ov, W' if fails == 0 else 'NOT CERTIFIED')
+ sys.exit(0 if fails == 0 else 1)
+--- a/src/tube_check_indep_arb.py
++++ b/src/tube_check_indep_arb.py
+@@ -284,6 +284,7 @@
+     M = J.inv()
+     cen, rad = cube_cells(rr_)
+     HP = -1e300; Q = arb(0); Wm = [None]*5; B2 = None
++    HPa = None   # v1.2: exact max of upper endpoints for (A); HP (float) is report only
+     for cell in itertools.product(range(2), repeat=6):
+         zeta = [arb(cen[c_], rad) for c_ in cell]
+         z0 = [zc[q] + sum((M[q, j]*zeta[j] for j in range(6)), arb(0)) for q in range(6)]
+@@ -291,7 +292,8 @@
+         for c in CONTACTS:                                                         # (A)
+             for l in range(7):
+                 if l == c[3]: continue
+-                HP = max(HP, float(gval(cfg0, c, kk=l).upper()))
++                gu = gval(cfg0, c, kk=l).upper(); HPa = gu if HPa is None else max(HPa, gu)
++                HP = max(HP, float(gu))
+         DP = arb_mat(6, 6); gb = arb_mat(6, 1)
+         for j in range(6):                                                         # (B), (C)
+             dj = [M[q, j] for q in range(6)]
+@@ -301,17 +303,17 @@
+             gb[j, 0] = co(bval(cfg, EMU), 1)
+         for i in range(6):
+             srow = sum((abs(DP[i, j] - (1 if i == j else 0)) for j in range(6)), arb(0))
+-            if float(srow.upper()) > float(Q.upper()): Q = srow
++            Q = max(Q, srow.upper())                                               # v1.2: exact upper
+         w = DP.transpose().solve(gb)
+         for kk in range(5):
+-            Wm[kk] = w[kk, 0] if Wm[kk] is None or float(w[kk, 0].lower()) < float(Wm[kk].lower()) else Wm[kk]
++            Wm[kk] = w[kk, 0].lower() if Wm[kk] is None else min(Wm[kk], w[kk, 0].lower())   # v1.2: exact lower
+         e6 = arb_mat(6, 1); e6[5, 0] = arb(1)
+         xi = DP.solve(e6)                                                          # (D), Lagrangian form
+         dz = [sum((M[q, j]*xi[j, 0] for j in range(6)), arb(0)) for q in range(6)]
+         cfg = config(series_point(z0, dz, 3))
+         b2 = 2*co(bval(cfg, EMU), 2) - sum((2*w[kk, 0]*co(gval(cfg, c), 2) for kk, c in enumerate(CONTACTS)), arb(0))
+-        if B2 is None or float(b2.lower()) < float(B2.lower()): B2 = b2
+-    off = max((abs(gval(config(zc), c)) for c in CONTACTS), key=lambda x: float(x.upper()))
++        B2 = b2.lower() if B2 is None else min(B2, b2.lower())                    # v1.2: exact lower
++    off = max(abs(gval(config(zc), c)).upper() for c in CONTACTS)                  # v1.2: exact upper
+     Qup = arb(float(Q.upper())); Qup = Qup if Qup >= Q else arb(np.nextafter(float(Q.upper()), np.inf))
+     reach = (1 - Qup)*arb(rr_)                  # Qup: an exact float >= every q in the cube
+     E_ratio = (eta + off)/reach; E_margin = reach - eta - off
+@@ -320,7 +322,7 @@
+                w_min=min(float(x.lower()) for x in Wm), B2=float(B2.lower()),
+                E_ratio=float(E_ratio.upper()), E_margin=float(E_margin.lower()),
+                q_prod=r['q'], off_prod=r['off'], hp_prod=r['hp'], w_prod=r['w_min'], B2_prod=r['B2'])
+-    certs = dict(A=HP < 0, B=bool(Q < 1), C=all(bool(x > 0) for x in Wm), D=bool(B2 > 0), E=bool(E_ratio < 1))
++    certs = dict(A=bool(HPa < 0), B=bool(Q < 1), C=all(bool(x > 0) for x in Wm), D=bool(B2 > 0), E=bool(E_ratio < 1))
+     return res, certs, dict(J=J, M=M, zc=zc, s=s, off=off, Q=Q, eta=eta, rho=rho)
+ 
+ t0 = time.time(); per = []; info = []
+@@ -342,7 +344,7 @@
+ need(plus == list(range(1, 1 + len(plus))) and minus == list(range(1 + len(plus), len(per))), 'walk order: central, +, -')
+ need(all(svals[a] < svals[b] for a, b in zip([0] + plus, plus)), '+ walk strictly increasing in s')
+ need(all(svals[a] > svals[b] for a, b in zip([0] + minus, minus)), '- walk strictly decreasing in s')
+-worstG = 0.0; worstW = 0.0; worstOv = -1e300; npairs = 0
++worstG = 0.0; worstW = 0.0; worstOv = -1e300; npairs = 0; minG = 1e300
+ for walk in (plus, minus):
+     prev = 0
+     for nx in walk:
+@@ -350,9 +352,10 @@
+         dzz = [B_['zc'][q] - A_['zc'][q] for q in range(6)]
+         Jdz = [sum((A_['J'][i, j]*dzz[j] for j in range(6)), arb(0)) for i in range(6)]
+         JM = A_['J']*B_['M']
+-        nrm = max((sum((abs(JM[i, j]) for j in range(6)), arb(0)) for i in range(6)), key=lambda x: float(x.upper()))
+-        lhs = max(Jdz, key=lambda x: float(abs(x).upper())); lhs = abs(lhs) + nrm*B_['off']/(1 - B_['Q'])
++        nrm = max(sum((abs(JM[i, j]) for j in range(6)), arb(0)).upper() for i in range(6))   # v1.2: exact uppers
++        lhs = max(abs(x).upper() for x in Jdz) + nrm*B_['off']/(1 - B_['Q'])
+         okG = bool(lhs < arb(A_['rho'])); worstG = max(worstG, float((lhs/arb(A_['rho'])).upper()))
++        slG = float((arb(A_['rho']) - lhs).lower()); minG = min(minG, slG)   # v1.2 report only
+         sst = abs(Jdz[5]); okW = bool(sst <= A_['eta']); worstW = max(worstW, float((sst/A_['eta']).upper()))
+         if svals[nx] > svals[prev]: gap = (B_['s'] - B_['eta']) - (A_['s'] + A_['eta'])
+         else: gap = (A_['s'] - A_['eta']) - (B_['s'] + B_['eta'])
+@@ -369,6 +372,7 @@
+                       ('E_ratio', max, "(E) max (eta+off)/((1-q) r)  (< 1)"), ('E_margin', min, '(E) min (1-q) r - eta - off (> 0)')):
+     v, i, s = worst(key, fn); print(f'  {name}: {v:.12g}   at chart {i} (s {s:+.6f})')
+ print(f'  (G) worst ratio {worstG:.6f}   (W) worst |v.(z_c\'-z_c)|/eta_c {worstW:.6f}   (Ov) worst gap {worstOv:.4e}')
++print(f'  v1.2 (G) min slack rho_c - lhs (lower endpoint) {minG:.6e}')
+ dq = max(p['q'] - p['q_prod'] for p in per); doff = max(abs(p['off'] - p['off_prod']) for p in per)
+ print(f'  vs producer export: max (q_indep - q_prod) {dq:.3e}, max |off_indep - off_prod| {doff:.3e}, '
+       f'max |hp - hp_prod| {max(abs(p["hp"]-p["hp_prod"]) for p in per):.3e}, '

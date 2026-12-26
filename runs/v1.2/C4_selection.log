@@ -1,0 +1,8 @@
+# paths normalised in v1.2: see CHANGES-v1.2.md
+### C4_selection: C:/Python314/python <repo>/runs/v1.2/controls/hept_v12_c4_selection.py
+old max (ball compare): [1.00000 +/- 1.01e-6]  upper [1.000001000 +/- 2e-14]
+old check old<1.0005: True (passes = unsound: b reaches [1.001000000 +/- 2.2e-13] )
+float-key variant upper: [1.001000000 +/- 2.2e-13]
+new max (exact uppers): [1.001000000 +/- 2.2e-13]  check new<1.0005: False
+C4 PASS (old rule accepts, new rule rejects)
+exit 0 secs 1

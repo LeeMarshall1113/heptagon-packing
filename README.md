@@ -4,6 +4,8 @@
 
 **Update (December 2026):** a later preprint extends this conditionally to every regular odd polygon with n >= 7 sides: [All odd regular polygons, DOI 10.5281/zenodo.25554414](https://doi.org/10.5281/zenodo.25554414). See that record for its status and hypotheses.
 
+**v1.2 (December 2026):** the three tube checkers (`src/tube_glue_arb.py`, `src/tube_recheck_arb.py`, `src/tube_check_indep_arb.py`) now take every maximum used as an upper bound over the exact upper endpoints of the arb balls; before, a ball was selected by comparison or by a rounded float key, which need not give an upper bound. Lemma 6.0 now uses the chart matrix J* := Jlo and bounds |J - J*| by the exported interval width instead of 2 ulp, and `src/tube_check_indep_arb.py` is named as the tube certificate. All checks were rerun on the unchanged release inputs: every margin is unchanged to the printed digits and the theorem, constant, charts and sweeps are unchanged; must-fail controls were rejected as preregistered (`runs/v1.2/`). The defect was found in an independent computational check of release v1.0.1 by Bo Chen (github.com/bochencs/pc854-regular-heptagon-packing-proof, AUDIT.md, commit 837761b, 15 December 2026), which re-certified the 1,530 charts and 1,529 gluing links with Arb and closed all 99 sweep roots with an independently written C++ interval branch-and-bound; it reuses our reduction and is not a human referee report or a formal verification. Details: [`CHANGES-v1.2.md`](CHANGES-v1.2.md).
+
 ## Statement and sources
 
 **Theorem (claimed).** Every packing of congruent regular heptagons in the plane has density at most

@@ -1,0 +1,6 @@
+# paths normalised in v1.2: see CHANGES-v1.2.md
+### orig_glue: C:/Python314/python <repo>/runs/v1.2/orig/tube_glue_arb.py runs/charts_w030c.json
+pairs 1529  failures 0  worst (G) lhs/rho = 0.8744  worst (Ov) gap upper = -6.388e-05 (must be < 0)
+covered s-interval approx -0.030171195943140293 0.05011042940006614
+CERTIFIED (G) and (Ov)
+exit 0 secs 3

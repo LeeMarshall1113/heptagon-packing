@@ -284,6 +284,7 @@ def check_chart(r):
     M = J.inv()
     cen, rad = cube_cells(rr_)
     HP = -1e300; Q = arb(0); Wm = [None]*5; B2 = None
+    HPa = None   # v1.2: exact max of upper endpoints for (A); HP (float) is report only
     for cell in itertools.product(range(2), repeat=6):
         zeta = [arb(cen[c_], rad) for c_ in cell]
         z0 = [zc[q] + sum((M[q, j]*zeta[j] for j in range(6)), arb(0)) for q in range(6)]
@@ -291,7 +292,8 @@ def check_chart(r):
         for c in CONTACTS:                                                         # (A)
             for l in range(7):
                 if l == c[3]: continue
-                HP = max(HP, float(gval(cfg0, c, kk=l).upper()))
+                gu = gval(cfg0, c, kk=l).upper(); HPa = gu if HPa is None else max(HPa, gu)
+                HP = max(HP, float(gu))
         DP = arb_mat(6, 6); gb = arb_mat(6, 1)
         for j in range(6):                                                         # (B), (C)
             dj = [M[q, j] for q in range(6)]
@@ -301,17 +303,17 @@ def check_chart(r):
             gb[j, 0] = co(bval(cfg, EMU), 1)
         for i in range(6):
             srow = sum((abs(DP[i, j] - (1 if i == j else 0)) for j in range(6)), arb(0))
-            if float(srow.upper()) > float(Q.upper()): Q = srow
+            Q = max(Q, srow.upper())                                               # v1.2: exact upper
         w = DP.transpose().solve(gb)
         for kk in range(5):
-            Wm[kk] = w[kk, 0] if Wm[kk] is None or float(w[kk, 0].lower()) < float(Wm[kk].lower()) else Wm[kk]
+            Wm[kk] = w[kk, 0].lower() if Wm[kk] is None else min(Wm[kk], w[kk, 0].lower())   # v1.2: exact lower
         e6 = arb_mat(6, 1); e6[5, 0] = arb(1)
         xi = DP.solve(e6)                                                          # (D), Lagrangian form
         dz = [sum((M[q, j]*xi[j, 0] for j in range(6)), arb(0)) for q in range(6)]
         cfg = config(series_point(z0, dz, 3))
         b2 = 2*co(bval(cfg, EMU), 2) - sum((2*w[kk, 0]*co(gval(cfg, c), 2) for kk, c in enumerate(CONTACTS)), arb(0))
-        if B2 is None or float(b2.lower()) < float(B2.lower()): B2 = b2
-    off = max((abs(gval(config(zc), c)) for c in CONTACTS), key=lambda x: float(x.upper()))
+        B2 = b2.lower() if B2 is None else min(B2, b2.lower())                    # v1.2: exact lower
+    off = max(abs(gval(config(zc), c)).upper() for c in CONTACTS)                  # v1.2: exact upper
     Qup = arb(float(Q.upper())); Qup = Qup if Qup >= Q else arb(np.nextafter(float(Q.upper()), np.inf))
     reach = (1 - Qup)*arb(rr_)                  # Qup: an exact float >= every q in the cube
     E_ratio = (eta + off)/reach; E_margin = reach - eta - off
@@ -320,7 +322,7 @@ def check_chart(r):
                w_min=min(float(x.lower()) for x in Wm), B2=float(B2.lower()),
                E_ratio=float(E_ratio.upper()), E_margin=float(E_margin.lower()),
                q_prod=r['q'], off_prod=r['off'], hp_prod=r['hp'], w_prod=r['w_min'], B2_prod=r['B2'])
-    certs = dict(A=HP < 0, B=bool(Q < 1), C=all(bool(x > 0) for x in Wm), D=bool(B2 > 0), E=bool(E_ratio < 1))
+    certs = dict(A=bool(HPa < 0), B=bool(Q < 1), C=all(bool(x > 0) for x in Wm), D=bool(B2 > 0), E=bool(E_ratio < 1))
     return res, certs, dict(J=J, M=M, zc=zc, s=s, off=off, Q=Q, eta=eta, rho=rho)
 
 t0 = time.time(); per = []; info = []
@@ -342,7 +344,7 @@ plus = [i for i in range(1, len(per)) if svals[i] > 0]; minus = [i for i in rang
 need(plus == list(range(1, 1 + len(plus))) and minus == list(range(1 + len(plus), len(per))), 'walk order: central, +, -')
 need(all(svals[a] < svals[b] for a, b in zip([0] + plus, plus)), '+ walk strictly increasing in s')
 need(all(svals[a] > svals[b] for a, b in zip([0] + minus, minus)), '- walk strictly decreasing in s')
-worstG = 0.0; worstW = 0.0; worstOv = -1e300; npairs = 0
+worstG = 0.0; worstW = 0.0; worstOv = -1e300; npairs = 0; minG = 1e300
 for walk in (plus, minus):
     prev = 0
     for nx in walk:
@@ -350,9 +352,10 @@ for walk in (plus, minus):
         dzz = [B_['zc'][q] - A_['zc'][q] for q in range(6)]
         Jdz = [sum((A_['J'][i, j]*dzz[j] for j in range(6)), arb(0)) for i in range(6)]
         JM = A_['J']*B_['M']
-        nrm = max((sum((abs(JM[i, j]) for j in range(6)), arb(0)) for i in range(6)), key=lambda x: float(x.upper()))
-        lhs = max(Jdz, key=lambda x: float(abs(x).upper())); lhs = abs(lhs) + nrm*B_['off']/(1 - B_['Q'])
+        nrm = max(sum((abs(JM[i, j]) for j in range(6)), arb(0)).upper() for i in range(6))   # v1.2: exact uppers
+        lhs = max(abs(x).upper() for x in Jdz) + nrm*B_['off']/(1 - B_['Q'])
         okG = bool(lhs < arb(A_['rho'])); worstG = max(worstG, float((lhs/arb(A_['rho'])).upper()))
+        slG = float((arb(A_['rho']) - lhs).lower()); minG = min(minG, slG)   # v1.2 report only
         sst = abs(Jdz[5]); okW = bool(sst <= A_['eta']); worstW = max(worstW, float((sst/A_['eta']).upper()))
         if svals[nx] > svals[prev]: gap = (B_['s'] - B_['eta']) - (A_['s'] + A_['eta'])
         else: gap = (A_['s'] - A_['eta']) - (B_['s'] + B_['eta'])
@@ -369,6 +372,7 @@ for key, fn, name in (('hp', max, '(A) max half-plane value  (< 0)'), ('q', max,
                       ('E_ratio', max, "(E) max (eta+off)/((1-q) r)  (< 1)"), ('E_margin', min, '(E) min (1-q) r - eta - off (> 0)')):
     v, i, s = worst(key, fn); print(f'  {name}: {v:.12g}   at chart {i} (s {s:+.6f})')
 print(f'  (G) worst ratio {worstG:.6f}   (W) worst |v.(z_c\'-z_c)|/eta_c {worstW:.6f}   (Ov) worst gap {worstOv:.4e}')
+print(f'  v1.2 (G) min slack rho_c - lhs (lower endpoint) {minG:.6e}')
 dq = max(p['q'] - p['q_prod'] for p in per); doff = max(abs(p['off'] - p['off_prod']) for p in per)
 print(f'  vs producer export: max (q_indep - q_prod) {dq:.3e}, max |off_indep - off_prod| {doff:.3e}, '
       f'max |hp - hp_prod| {max(abs(p["hp"]-p["hp_prod"]) for p in per):.3e}, '

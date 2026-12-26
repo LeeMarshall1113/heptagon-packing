@@ -211,7 +211,7 @@ excluded, so ties are harmless):
 
 Such a T then satisfies:
 - 2u <= d <= 4;
-- y <= d sqrt3/2 <= 3.4641 < 3.5;
+- y <= d sqrt3/2 <= 2√3 < 3.4642 < 3.5;
 - y >= u^2 = 0.8117 > 0.8;
 - if T is nonobtuse, y >= sqrt2 u = 1.2742 > 1.2.
 
@@ -640,7 +640,7 @@ every statement holds for the exact matrix M_c = J_c^{-1}, J_c = DPhi(z_c)):
 
       |J_c (z_{c'} - z_c)|_inf + ||J_c J_{c'}^{-1}||_inf tiny_{c'} <= rho_c.
 
-  **[CLOSED 2026-11-05: certified in arb by `src/tube_glue_arb.py` (log `runs/tube_glue_w030c.log`) and again with 2-ulp widened data by `src/tube_recheck_arb.py`; 1529 pairs, 0 failures, worst ratio 0.8744; uses 2 off_{c'} >= off_{c'}/(1 - q) in place of tiny_{c'}]** Original float evidence (`scratchpad/hp_proofs/chk_glue.py`, mid-point matrices):
+  **[CLOSED 2026-11-05; norms corrected in v1.2: certified in arb by `src/tube_glue_arb.py` (log `runs/tube_glue_w030c.log`) and again with 2-ulp widened data by `src/tube_recheck_arb.py`; 1529 pairs, 0 failures, worst ratio 0.8744; uses 2 off_{c'} >= off_{c'}/(1 - q) in place of tiny_{c'}. From v1.2 every infinity norm is the maximum of exact upper endpoints of the arb balls (before v1.2 a ball was selected by comparison, which need not give an upper bound; see CHANGES-v1.2.md); min slack rho_c - lhs = 7.53e-6. The certificate is `src/tube_check_indep_arb.py` (6a)]** Original float evidence (`scratchpad/hp_proofs/chk_glue.py`, mid-point matrices):
   the left side is <= 0.874 rho_c in both tubes, and the first five components are <= 4e-14 rho_c.
   So an arb check will almost certainly pass with a wide margin. It needs only the JSON data plus
   one interval matrix product per pair.
@@ -657,12 +657,23 @@ Their union is the cube {|zeta|_inf <= rho/2 + r} = {|zeta|_inf <= rho (1 + 5e-1
 because in each coordinate the two intervals [-rho/2 - r, -rho/2 + r] and [rho/2 - r, rho/2 + r]
 overlap (r > rho/2) and together cover [-rho/2 - r, rho/2 + r]. So (A)-(D) hold on K'_c with the
 EXACT chart matrix J_c (the arb computation encloses it), and Steps 1-5 below run on K'_c.
-The B&B (`chart_excl`) tests membership with the exported J'_c, |J'_c - J_c| <= 2 ulp entrywise.
-For every excluded z: |J_c(z - z_c)|_inf <= rho + d and |v.(z - z_c)| <= eta + d, where
-d = 6 max|J_c - J'_c| ||J'^{-1}_c|| rho <= ~1e-18. `src/tube_recheck_arb.py` certifies, for all
+The B&B (`chart_excl`) accepts z only if its membership test holds for every matrix in the
+exported interval [Jlo_c, Jhi_c] (INV-11), so in particular for the exact float matrix
+J*_c := Jlo_c: |J*_c(z - z_c)|_inf <= rho and |v'.(z - z_c)| <= eta. The exported Jlo, Jhi are
+round-to-nearest images of the endpoints of the producer's arb ball for J_c (error <= 1/2 ulp), so
+J_c and J*_c both lie in [dn2(Jlo_c), up2(Jhi_c)] (2-ulp outward widening) and
+D := max_ij (up2(Jhi_ij) - dn2(Jlo_ij)) >= max|J_c - J*_c| entrywise. (This replaces the earlier
+rule |J' - J| <= 2 ulp, which does not bound the ball width of an entry near zero.) For every
+excluded z: |J_c(z - z_c)|_inf <= rho + d and |v.(z - z_c)| <= eta + d, where
+d = 6 D ||J*_c^{-1}||_inf rho (max over charts 3.3e-18). `src/tube_recheck_arb.py` certifies, for all
 1530 charts, rho + d <= rho (1 + 5e-10) and eta + max(off+, d) <= (1 - q+) rho (1 + 5e-10) with
-q+, off+ the exported values raised by 2 ulp (worst ratio 0.9999999995). So every excluded z is
-in K'_c and every Banach target used in Steps 1 and 5 is within reach. QED
+q+, off+ the exported values raised by 2 ulp, every maximum taken over exact upper endpoints
+(worst ratio 0.9999999995; min absolute slacks 2.90e-14 for (E'), 3.00e-14 for (K')). So every
+excluded z is in K'_c and every Banach target used in Steps 1 and 5 is within reach. QED
+This lemma re-checks the producer's exported summary values; it is not by itself a certificate
+(see 6a). The certificate is `src/tube_check_indep_arb.py`, which recomputes (A)-(E), (G), (W),
+(Ov) from z_c, J*_c = Jlo_c and the f coefficients on the cube |zeta|_inf <= rho (1 + 5e-10) and
+needs no 2-ulp argument.
 
 ### 6.2 The argument
 
@@ -759,9 +770,10 @@ All paths are relative to the repo root; every log is committed.
 | contact interiority (touching vertex strictly inside its edge: abs(tangential) < s) | `src/dl_exact_cert.py` item (4) | `runs/dl_exact_cert.log` | strict for all five DL contacts: smallest gap s - abs(t) = 0.2196 (the earlier 50-digit float print in `dl_exact.py` is superseded). The other six half-planes at nearby points are condition (A), certified in the tube |
 | rank DG(0) = 5, ker DG(0) = R v | `src/dl_exact_cert.py` item (3): det(Asub) = -0.0929 (nonzero ball) and a rigorous arb solve enclosing v (radius 4e-35); also the arb solve in `local_lemma_arb.py` | `runs/dl_exact_cert.log` | the symbolic LUsolve null vector in the last section of `dl_exact.py` does NOT finish (expression swell; only rows 0, 1 printed in `runs/dl_exact.log`). It is not used by the proof; it is replaced by the arb enclosure |
 | b(0) = acrit and grad b(0).v = 0 | f = 0 on R-fixed and S-fixed edges (Lemma 0.1) for b(0); mu* by `f_arb.exactify` (audit 2h) for the gradient | `runs/dl_exact.log` (configuration), AUDIT2 section 3 | the gradient condition is not in the dl_exact scripts |
-| (A)-(D) on the enlarged cube K'_c with 2-ulp-widened exports; (E'); (K') | `src/tube_recheck_arb.py` (Lemma 6.0) | `runs/tube_recheck_w030c.log` | 1530 charts, 0 failures, worst E' ratio 0.9999999995 |
-| (G) gluing and (Ov) overlap, window check W | `src/tube_glue_arb.py`, and again inside `src/tube_recheck_arb.py` | `runs/tube_glue_w030c.log`, `runs/tube_recheck_w030c.log` | 1529 pairs, 0 failures |
-| box -> chart-frame map and membership test used by the sweep | `src/chart_excl.py` (reviewed by AUDIT2 2e and by the referee on source) | main-sweep logs of run a1 (`HEPT_CHARTS = runs/charts_w030c.json`) | membership uses the exported J'; the enlarged-cube lemma is what makes this sound, not the raw export |
+| (A)-(E), (G), (W), (Ov) for all charts and links (certificate) | `src/tube_check_indep_arb.py` (v1.2: exact endpoints), recomputing from z_c, J* = Jlo and f only | `runs/v1.2/v12_indep_d5e-10.log` (v1.2 rerun; v1.1 log `runs/tube_indep_w030c_d5e-10.log`) | 1530 charts, 1529 pairs, 0 failures; (E) max ratio 0.999999999567, min margin 2.52e-14 (chart 992); (G) worst ratio 0.874421 (min slack 7.53e-6) |
+| (A)-(D) on the enlarged cube K'_c with 2-ulp-widened exports; (E'); (K') | `src/tube_recheck_arb.py` (Lemma 6.0) | `runs/tube_recheck_w030c.log` | summary recheck of the exported floats, not a standalone certificate; 1530 charts, 0 failures, worst E' ratio 0.9999999995 |
+| (G) gluing and (Ov) overlap, window check W | `src/tube_glue_arb.py`, and again inside `src/tube_recheck_arb.py` and `src/tube_check_indep_arb.py` | `runs/tube_glue_w030c.log`, `runs/tube_recheck_w030c.log` | 1529 pairs, 0 failures |
+| box -> chart-frame map and membership test used by the sweep | `src/chart_excl.py` (reviewed by AUDIT2 2e and by the referee on source) | main-sweep logs of run a1 (`HEPT_CHARTS = runs/charts_w030c.json`) | membership holds for every matrix in [Jlo, Jhi], in particular for J* = Jlo, the chart matrix of the certificate |
 
 **Checkpoint-resumed slices (AUDIT2 UNCLEAR-4).** AUDIT2 listed six slices (main k2, 39f, 39g;
 obtuse k7, k26, k44) resumed from Modal checkpoints and not reconstructed. They were then replayed
@@ -777,6 +789,8 @@ are closed. Precisely what is NOT covered:
 - A from-scratch replay shows the same program reaches `done` with 0 stuck. It is the same code on
   the same inputs, not an independent reimplementation, and the sweeps log no per-box certificate.
 
+**Independent audit.** An independent computational check of release v1.0.1 was made by Bo Chen (github.com/bochencs/pc854-regular-heptagon-packing-proof, AUDIT.md, commit 837761b, 15 December 2026). It re-certified the 1,530 charts and 1,529 gluing links with Arb and closed all 99 sweep roots with an independently written, outward-rounded C++ interval branch-and-bound (57,746,163 nodes, none open). This is computational confirmation that reuses our reduction. It is not a human referee report and not a formal verification.
+
 ---
 
 ## 7. Status
@@ -790,7 +804,7 @@ are closed. Precisely what is NOT covered:
 | L2 (Delaunay facts, degenerate cells) | PROVED | finite Delaunay theory (de Berg et al. ch. 9, statements quoted in section 3; no theorem numbers relied on); windowed construction, no infinite triangulation |
 | L3 (bookkeeping, D5 transfer, unique neighbour, cancellation) | PROVED, given (O) | |
 | L5 (averaging) | PROVED, given L3 and (M)/(O) | angle-sum count |
-| Chart/tube (convexity form) | PROVED, given H-DL | (E)/(E') certified (charts_w030c + tube_recheck_arb, Lemma 6.0), (G) and (Ov) certified in arb, H-DL identities exact (`src/dl_exact.py`) with denominators, c/s intervals, Asub invertibility and contact interiority certified in `src/dl_exact_cert.py`; null vector via arb enclosure (see 6a) |
+| Chart/tube (convexity form) | PROVED, given H-DL | (A)-(E), (G), (W), (Ov) recomputed and certified by `src/tube_check_indep_arb.py` (v1.2, exact endpoints; J* = Jlo) from charts_w030c and f; tube_recheck_arb (Lemma 6.0) and tube_glue_arb re-check the exported summaries, H-DL identities exact (`src/dl_exact.py`) with denominators, c/s intervals, Asub invertibility and contact interiority certified in `src/dl_exact_cert.py`; null vector via arb enclosure (see 6a) |
 | Interface (M-off), (M-on), (O) as certified | stated precisely (split 2026-11-05); certified by run a1 (bnb2 9f4fb628) | FLAW-1, FLAW-2, UNCLEAR-1 closed; UNCLEAR-4 closed by six from-scratch replays (rp1); slice 38 remains a verified resume chain (6a) |
 
 Nothing in L1-L3 or L5 is false as stated in NOTES. Corrections to NOTES (ALL APPLIED 2026-11-04/05):

@@ -1,0 +1,8 @@
+# paths normalised in v1.2: see CHANGES-v1.2.md
+raw charts 1531 ok 1530
+wrote <tmp>/hept_v12_ctl/C1_rho085.json
+C2a chart 992 float slack 2.9140838154369915e-14 new off 5.928170566204714e-14
+wrote <tmp>/hept_v12_ctl/C2a_off992.json
+wrote <tmp>/hept_v12_ctl/C2b_Jwide5.json
+wrote <tmp>/hept_v12_ctl/C3a_eta992.json
+wrote <tmp>/hept_v12_ctl/C3b_rho0half.json
